@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+</html><!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -227,6 +227,7 @@
           </div>
 
           <p id="resFeedback" class="p-4 rounded-2xl bg-[#faf8f2] border border-stone-200 text-sm sm:text-base font-bold text-[#134e4a]"></p>
+          <p id="webhookStatus" class="p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs sm:text-sm font-bold text-[#134e4a]"></p>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
             <div class="p-4 rounded-2xl bg-[#faf8f2] border border-stone-200">
@@ -262,6 +263,9 @@
           </div>
 
           <div class="flex flex-wrap gap-2.5 no-print">
+            <button id="btnRetryWebhook" type="button" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm font-bold transition">
+              إعادة إرسال النتيجة للبوت
+            </button>
             <button id="btnCopySummary" type="button" class="px-4 py-2.5 rounded-xl bg-[#0f766e] hover:bg-[#134e4a] text-white text-sm font-bold transition">
               نسخ ملخص النتيجة لتيليجرام / واتساب
             </button>
@@ -302,6 +306,8 @@
   </footer>
 
   <script>
+    const EXAM_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzNSZPonnkL_GOKi06GiDR7BpABOlm8vQSi2vYUiIZ_gUyXdSINx4qscSeh-DxvtseE-w/exec';
+    const urlParams = new URLSearchParams(window.location.search);
     const STORAGE_KEY = 'wisam_fiqh_basics_exam_v1';
 
     // 50 comprehensive questions (32 MCQ + 18 True/False)
@@ -371,7 +377,9 @@
       elapsedSeconds: 0,
       timerRunning: true,
       lastResult: null,
-      reviewFilter: 'all'
+      reviewFilter: 'all',
+      webhookSent: false,
+      webhookSending: false
     };
 
     const $ = (id) => document.getElementById(id);
@@ -400,14 +408,83 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        if (data.studentName) $('studentName').value = data.studentName;
-        if (data.studentGroup) $('studentGroup').value = data.studentGroup;
-        if (data.studentSeatOrEmail) $('studentSeatOrEmail').value = data.studentSeatOrEmail;
-        if (data.answers && typeof data.answers === 'object') state.answers = data.answers;
-        if (typeof data.elapsedSeconds === 'number') state.elapsedSeconds = data.elapsedSeconds;
+        if (raw) {
+          const data = JSON.parse(raw);
+          if (data.studentName) $('studentName').value = data.studentName;
+          if (data.studentGroup) $('studentGroup').value = data.studentGroup;
+          if (data.studentSeatOrEmail) $('studentSeatOrEmail').value = data.studentSeatOrEmail;
+          if (data.answers && typeof data.answers === 'object') state.answers = data.answers;
+          if (typeof data.elapsedSeconds === 'number') state.elapsedSeconds = data.elapsedSeconds;
+        }
       } catch (_) {}
+
+      const paramName = (urlParams.get('name') || '').trim();
+      if (paramName) $('studentName').value = paramName;
+
+      const paramCourse = (urlParams.get('courseId') || '').trim();
+      if (paramCourse && !$('studentGroup').value.trim()) {
+        $('studentGroup').value = `حلقة رقم ${paramCourse}`;
+      }
+    }
+
+    function setWebhookStatus(text, isError) {
+      const el = $('webhookStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isError
+        ? 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm font-bold text-rose-800'
+        : 'p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs sm:text-sm font-bold text-[#134e4a]';
+    }
+
+    async function sendResultToBot(res, forceRetry) {
+      if (!res) return;
+      if (state.webhookSending) return;
+      if (state.webhookSent && !forceRetry) return;
+
+      if (!EXAM_WEBHOOK_URL || EXAM_WEBHOOK_URL.includes('ضع_رابط')) {
+        setWebhookStatus('لم يتم ضبط رابط إرسال النتيجة للبوت بعد.', true);
+        return;
+      }
+
+      state.webhookSending = true;
+      setWebhookStatus('⏳ جارٍ إرسال النتيجة إلى بوت أكاديمية الوسام وتسجيلها في الشيت...', false);
+
+      const breakdown = Object.entries(res.topics)
+        .map(([k, v]) => `${k}: ${v.correct}/${v.total}`)
+        .join(' | ');
+
+      const payload = {
+        uid: (urlParams.get('uid') || '').trim(),
+        telegramId: (urlParams.get('uid') || '').trim(),
+        studentName: res.studentName,
+        courseId: (urlParams.get('courseId') || '').trim(),
+        examId: (urlParams.get('examId') || 'fiqh_basics_wednesday').trim(),
+        examTitle: (urlParams.get('examTitle') || 'اختبار الفقه الميسر (الطهارة والمياه والآنية)').trim(),
+        score: res.score,
+        total: res.total,
+        percent: res.percent,
+        passMark: 60,
+        status: res.percent >= 60 ? 'ناجحة ✅' : 'تحتاج إعادة ❌',
+        breakdown,
+        studentNote: `${res.studentGroup} | الجلوس/البريد: ${res.studentSeatOrEmail} | الوقت: ${res.elapsed}`
+      };
+
+      try {
+        await fetch(EXAM_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        state.webhookSent = true;
+        setWebhookStatus('✅ تم إرسال نتيجتكِ إلى بوت أكاديمية الوسام وتسجيلها في الشيت بنجاح.', false);
+        showToast('تم إرسال النتيجة للبوت بنجاح.');
+      } catch (err) {
+        setWebhookStatus('⚠️ تعذر إرسال النتيجة تلقائيًا. يمكنكِ الضغط على «إعادة إرسال النتيجة للبوت».', true);
+        showToast('تعذر الإرسال التلقائي للبوت.');
+      } finally {
+        state.webhookSending = false;
+      }
     }
 
     function formatTimer(sec) {
@@ -577,7 +654,9 @@
       };
 
       state.lastResult = result;
+      state.webhookSent = false;
       renderResults(result);
+      sendResultToBot(result, false);
     }
 
     function renderResults(res) {
@@ -756,6 +835,8 @@
       $(id).addEventListener('input', saveState);
     });
 
+    $('btnRetryWebhook').addEventListener('click', () => sendResultToBot(state.lastResult, true));
+
     $('btnToggleTimer').addEventListener('click', () => {
       state.timerRunning = !state.timerRunning;
       showToast(state.timerRunning ? 'تم تشغيل المؤقت.' : 'تم إيقاف المؤقت مؤقتًا.');
@@ -832,6 +913,7 @@
       state.currentIndex = 0;
       state.elapsedSeconds = 0;
       state.timerRunning = true;
+      state.webhookSent = false;
       $('questionsForm').querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
       updateProgress();
       saveState();
