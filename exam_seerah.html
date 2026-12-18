@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار السيرة النبوية | أكاديمية الوسام</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ivory: #faf8f2;
+      --emerald-900: #134e4a;
+      --emerald-700: #0f766e;
+      --gold-600: #b45309;
+      --gold-100: #fef3c7;
+    }
+
+    body {
+      font-family: 'Tajawal', 'Cairo', sans-serif;
+      background-color: var(--ivory);
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    .forms-top-accent {
+      height: 10px;
+      background: linear-gradient(90deg, #0f766e 0%, #134e4a 58%, #b45309 100%);
+    }
+
+    .question-card {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .question-card:focus-within {
+      border-color: #0f766e;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .option-radio:checked + .option-label {
+      border-color: #0f766e;
+      background-color: #f0fdfa;
+      color: #134e4a;
+      font-weight: 700;
+    }
+
+    .option-radio:checked + .option-label .option-dot {
+      border-color: #0f766e;
+      background-color: #0f766e;
+      box-shadow: inset 0 0 0 3px #f0fdfa;
+    }
+
+    .sticky-glass {
+      backdrop-filter: blur(8px);
+      background-color: rgba(255, 255, 255, 0.94);
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-flat {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Brand Header -->
+  <header class="bg-[#134e4a] text-white border-b-4 border-[#b45309] shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 text-center sm:text-right">
+        <div class="w-11 h-11 rounded-2xl bg-[#fef3c7] text-[#134e4a] flex items-center justify-center font-extrabold text-xl shadow shrink-0">
+          ✦
+        </div>
+        <div>
+          <p class="text-xs text-[#fde68a] font-semibold">أكاديمية الوسام للقرآن الكريم والسنة النبوية والعلوم الشرعية</p>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">المعلمة أم آدم | @WessamEmara</h1>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2 no-print">
+        <button id="btnExportBankHeader" type="button" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-bold transition">
+          تصدير بنك الأسئلة CSV
+        </button>
+        <button id="btnJumpTop" type="button" class="px-3.5 py-2 rounded-xl bg-[#fef3c7] text-[#134e4a] hover:bg-[#fde68a] text-xs sm:text-sm font-bold transition">
+          اختبار الخميس
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] bg-[#134e4a] text-white px-5 py-3 rounded-2xl shadow-2xl border border-[#f59e0b] text-sm font-bold text-center"></div>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- EXAM SECTION -->
+    <section id="examSection" class="space-y-5">
+      <!-- Sticky Progress & Controls Bar -->
+      <div class="sticky top-2 z-30 sticky-glass rounded-2xl border border-stone-200 shadow-md px-4 py-3 no-print space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span id="progressText" class="text-sm font-extrabold text-[#134e4a]">تمت الإجابة على 0 من 50</span>
+            <span id="timerBadge" class="px-2.5 py-0.5 rounded-full bg-stone-100 text-slate-700 text-xs font-bold">الوقت: 00:00</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnToggleTimer" type="button" class="px-2.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-bold transition">
+              إيقاف/تشغيل المؤقت
+            </button>
+            <button id="btnToggleMode" type="button" class="px-3 py-1.5 rounded-xl bg-teal-50 text-[#0f766e] hover:bg-teal-100 text-xs font-bold transition">
+              وضع سؤال بسؤال
+            </button>
+            <button id="btnFilterUnanswered" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-stone-300 text-slate-700 hover:bg-stone-50 text-xs font-bold transition">
+              غير المجاب عنها فقط
+            </button>
+            <button id="btnJumpUnanswered" type="button" class="px-3 py-1.5 rounded-xl bg-[#fef3c7] text-[#92400e] hover:bg-[#fde68a] text-xs font-bold transition">
+              أول سؤال غير مجاب
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Type Filter -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+          <input id="searchInput" type="search" placeholder="ابحثي في أحداث السيرة أو الصحابة أو الأسئلة..."
+            class="flex-1 px-3.5 py-1.5 rounded-xl bg-[#faf8f2] border border-stone-200 focus:outline-none focus:border-[#0f766e] text-xs sm:text-sm font-semibold" />
+          <div class="flex items-center gap-1.5">
+            <button data-qtype="all" type="button" class="qtype-btn px-3 py-1.5 rounded-xl bg-[#134e4a] text-white text-xs font-bold">الكل</button>
+            <button data-qtype="mcq" type="button" class="qtype-btn px-3 py-1.5 rounded-xl bg-white border border-stone-300 text-slate-700 text-xs font-bold">اختيار من متعدد</button>
+            <button data-qtype="tf" type="button" class="qtype-btn px-3 py-1.5 rounded-xl bg-white border border-stone-300 text-slate-700 text-xs font-bold">صح أو خطأ</button>
+          </div>
+        </div>
+
+        <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-[#0f766e] transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Form Banner Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden print-flat">
+        <div class="forms-top-accent"></div>
+        <div class="p-6 sm:p-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-[#fef3c7] text-[#92400e] text-xs font-extrabold">
+              يوم الخميس • السيرة النبوية
+            </span>
+            <span class="px-3 py-1 rounded-full bg-teal-50 text-[#0f766e] text-xs font-extrabold">
+              50 سؤالًا (32 اختيار من متعدد + 18 صح/خطأ)
+            </span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#134e4a]">
+            اختبار السيرة النبوية: النسب والنشأة، نزول الوحي وبداية الدعوة، الهجرة إلى الحبشة وإسلام حمزة وعمر
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            اختبار شامل ومفصل يغطي نسب النبي ﷺ وحليمة السعدية وكفالة عبد المطلب وأبي طالب وحلف الفضول والأمين، وغار حراء وورقة بن نوفل والدعوة السرية والجهرية، والهجرة الأولى والثانية إلى الحبشة والنجاشي وجعفر بن أبي طالب، وإسلام حمزة وعمر رضي الله عنهما.
+          </p>
+
+          <!-- Student Info Card -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 bg-[#faf8f2] p-4 rounded-2xl border border-stone-200">
+            <div>
+              <label for="studentName" class="block text-sm font-bold text-[#134e4a] mb-1.5">
+                اسم الطالبة <span class="text-rose-600">*</span>
+              </label>
+              <input id="studentName" type="text" placeholder="مثال: خديجة محمد علي"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-[#0f766e] text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="studentGroup" class="block text-sm font-bold text-[#134e4a] mb-1.5">
+                المجموعة / الحلقة
+              </label>
+              <input id="studentGroup" type="text" placeholder="مثال: مجموعة الخميس — السيرة"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-[#0f766e] text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="studentSeatOrEmail" class="block text-sm font-bold text-[#134e4a] mb-1.5">
+                رقم الجلوس أو البريد
+              </label>
+              <input id="studentSeatOrEmail" type="text" placeholder="مثال: 205 أو email@example.com"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-[#0f766e] text-sm font-semibold" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Questions Form -->
+      <form id="questionsForm" class="space-y-4"></form>
+
+      <!-- Single-Question Nav -->
+      <div id="singleNavBar" class="hidden bg-white rounded-2xl border border-stone-200 p-4 flex items-center justify-between gap-3 no-print">
+        <button id="btnPrevQ" type="button" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-sm font-bold transition">
+          ← السؤال السابق
+        </button>
+        <span id="singleQCounter" class="text-sm font-extrabold text-[#134e4a]">السؤال 1 من 50</span>
+        <button id="btnNextQ" type="button" class="px-4 py-2 rounded-xl bg-[#0f766e] hover:bg-[#134e4a] text-white text-sm font-bold transition">
+          السؤال التالي →
+        </button>
+      </div>
+
+      <!-- Submit Actions -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-5 flex flex-wrap items-center justify-between gap-3 no-print">
+        <button id="btnClearAnswers" type="button" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-sm font-bold transition">
+          مسح الإجابات
+        </button>
+        <button id="btnSubmitExam" type="button" class="px-7 py-3 rounded-xl bg-[#134e4a] hover:bg-[#0f766e] text-white text-sm sm:text-base font-extrabold shadow transition">
+          تسليم الاختبار وعرض النتيجة
+        </button>
+      </div>
+    </section>
+
+    <!-- RESULT SECTION -->
+    <section id="resultSection" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden print-flat">
+        <div class="forms-top-accent"></div>
+        <div class="p-6 sm:p-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-extrabold text-[#b45309]">نتيجة التصحيح الفوري — يوم الخميس</p>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-[#134e4a]">اختبار السيرة النبوية</h2>
+            </div>
+            <div id="resBadge" class="px-4 py-2 rounded-2xl text-sm font-extrabold"></div>
+          </div>
+
+          <p id="resFeedback" class="p-4 rounded-2xl bg-[#faf8f2] border border-stone-200 text-sm sm:text-base font-bold text-[#134e4a]"></p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="p-4 rounded-2xl bg-[#faf8f2] border border-stone-200">
+              <div class="text-xs text-slate-500 font-bold">الدرجة</div>
+              <div id="resScore" class="text-2xl font-extrabold text-[#134e4a] mt-1">0/50</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#faf8f2] border border-stone-200">
+              <div class="text-xs text-slate-500 font-bold">النسبة المئوية</div>
+              <div id="resPercent" class="text-2xl font-extrabold text-[#0f766e] mt-1">0%</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <div class="text-xs text-emerald-700 font-bold">صحيح</div>
+              <div id="resCorrect" class="text-2xl font-extrabold text-emerald-800 mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+              <div class="text-xs text-rose-700 font-bold">خطأ</div>
+              <div id="resWrong" class="text-2xl font-extrabold text-rose-800 mt-1">0</div>
+            </div>
+          </div>
+
+          <!-- Topic Breakdown -->
+          <div class="space-y-3 pt-2">
+            <h3 class="text-base font-extrabold text-[#134e4a]">تفصيل الدرجات حسب محاور السيرة</h3>
+            <div id="topicBreakdown" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          </div>
+
+          <div class="flex flex-wrap gap-4 text-sm text-slate-700 border-t border-stone-100 pt-4">
+            <span><strong>الطالبة:</strong> <span id="resStudentName"></span></span>
+            <span><strong>المجموعة:</strong> <span id="resStudentGroup"></span></span>
+            <span><strong>الجلوس / البريد:</strong> <span id="resStudentSeat"></span></span>
+            <span><strong>الوقت المستغرق:</strong> <span id="resElapsed"></span></span>
+            <span><strong>التاريخ:</strong> <span id="resDate"></span></span>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5 no-print">
+            <button id="btnCopySummary" type="button" class="px-4 py-2.5 rounded-xl bg-[#0f766e] hover:bg-[#134e4a] text-white text-sm font-bold transition">
+              نسخ ملخص النتيجة لتيليجرام / واتساب
+            </button>
+            <button id="btnExportResultCsv" type="button" class="px-4 py-2.5 rounded-xl bg-[#fef3c7] hover:bg-[#fde68a] text-[#134e4a] text-sm font-bold transition">
+              تصدير النتيجة CSV
+            </button>
+            <button id="btnExportBankResult" type="button" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-sm font-bold transition">
+              تصدير بنك الأسئلة CSV
+            </button>
+            <button id="btnPrintPdf" type="button" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-sm font-bold transition">
+              طباعة / حفظ PDF
+            </button>
+            <button id="btnRetake" type="button" class="px-4 py-2.5 rounded-xl border border-[#0f766e] text-[#0f766e] hover:bg-teal-50 text-sm font-bold transition">
+              إعادة الاختبار
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review Filters -->
+      <div class="flex flex-wrap gap-2 no-print">
+        <button data-filter="all" type="button" class="rev-filter px-4 py-2 rounded-xl bg-[#134e4a] text-white text-sm font-bold">جميع الأسئلة</button>
+        <button data-filter="wrong" type="button" class="rev-filter px-4 py-2 rounded-xl bg-white border border-stone-300 text-slate-700 text-sm font-bold">الأخطاء فقط</button>
+        <button data-filter="correct" type="button" class="rev-filter px-4 py-2 rounded-xl bg-white border border-stone-300 text-slate-700 text-sm font-bold">الصحيحة فقط</button>
+      </div>
+
+      <div id="reviewContainer" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Brand Footer -->
+  <footer class="bg-[#134e4a] text-white border-t-4 border-[#b45309] mt-10">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
+      <span class="font-bold">المعلمة أم آدم | @WessamEmara</span>
+      <span class="text-[#fde68a]">أكاديمية الوسام — اختبار السيرة النبوية (يوم الخميس)</span>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'wisam_seerah_exam_v1';
+
+    // 50 comprehensive non-repetitive questions (32 MCQ + 18 True/False)
+    const QUESTIONS = [
+      // Topic 1: Lineage, Upbringing & Pre-Prophethood (1-17)
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'mcq', q: 'ما النسب الصحيح للنبي ﷺ إلى عدنان؟', choices: ['محمد بن عبد الله بن عبد المطلب بن هاشم بن عبد مناف بن قصي بن كلاب', 'محمد بن أبي طالب بن عبد المطلب', 'محمد بن عبد الله بن أمية', 'محمد بن هاشم بن عبد الله'], correct: 0, explanation: 'نسب شريف طاهر متصل إلى عدنان من ذرية إسماعيل عليه السلام.' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'mcq', q: 'في أي عام وُلد النبي ﷺ؟', choices: ['عام الفيل', 'عام الهجرة', 'عام الفتح', 'عام الرمادة'], correct: 0, explanation: 'وُلد ﷺ في مكة المكرمة في عام الفيل بعد حادثة أبرهة.' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'tf', q: 'توفي والد النبي ﷺ عبد الله بن عبد المطلب وهو في بطن أمه آمنة بنت وهب.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ ونشأ يتيم الأب ثم توفيت أمه وهو في السادسة من عمره.' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'mcq', q: 'من مرضعة النبي ﷺ التي أقام عندها في بادية بني سعد؟', choices: ['حليمة بنت أبي ذؤيب السعدية', 'أسماء بنت أبي بكر', 'فاطمة بنت أسد', 'صفية بنت عبد المطلب'], correct: 0, explanation: 'بارك الله في بيت حليمة السعدية ومواشيها ببركة قدومه ﷺ.' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'mcq', q: 'من كفل النبي ﷺ بعد وفاة جده عبد المطلب؟', choices: ['عمه أبو طالب', 'عمه العباس', 'خاله وهب', 'ورقة بن نوفل'], correct: 0, explanation: 'كفله عمه أبو طالب وأحبه وحماه رغم قلة ماله.' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'tf', q: 'شارك النبي ﷺ في شبابه في «حلف الفضول» الذي عُقد لنصرة المظلوم ورد الحقوق.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ وقال عنه بعد البعثة: «لو دُعيت به في الإسلام لأجبت».' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'mcq', q: 'بأي لقب عُرفت قريش للنبي ﷺ قبل البعثة لصدقه وأمانته؟', choices: ['الصادق الأمين', 'الفاروق', 'ذو النورين', 'سيف الله'], correct: 0, explanation: 'حتى أنه حُكّم في وضع الحجر الأسود فحلّ النزاع بحكمته.' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'mcq', q: 'ما العمل التجاري الذي خرج فيه النبي ﷺ بمال خديجة رضي الله عنها إلى الشام؟', choices: ['المضاربة (التجارة بمال الغير)', 'الزراعة', 'الصيد البحري', 'الحدادة'], correct: 0, explanation: 'رافقَهُ في الرحلة غلامها ميسرة فرأى من أمانته وبركته ما أذهله.' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'tf', q: 'عُصم النبي ﷺ في جاهليته من عبادة الأصنام وشرب الخمر وسائر مفاسد الجاهلية.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ رعاية ربانية تمهيدًا للنبوة والرسالة.' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'mcq', q: 'كم كان عمر النبي ﷺ عندما شارك في إعادة بناء الكعبة ووضع الحجر الأسود؟', choices: ['خمسًا وثلاثين سنة', 'عشرين سنة', 'خمسين سنة', 'ستين سنة'], correct: 0, explanation: 'فبسط رداءه ووضع الحجر فيه وطلب من كل قبيلة أن تأخذ بطرف ثم وضعه بيده.' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'mcq', q: 'ماذا كان يعمل النبي ﷺ في صباه وشبابه في مكة؟', choices: ['رعي الغنم ثم التجارة', 'الحدادة', 'الكتابة في الديوان', 'البناء فقط'], correct: 0, explanation: 'قال: «ما بعث الله نبيًا إلا رعى الغنم».' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'tf', q: 'تزوج النبي ﷺ خديجة بنت خويلد رضي الله عنها وهو في الخامسة والعشرين وهي في الأربعين.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ وكانت أول زوجاته ولم يتزوج عليها حتى توفيت.' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'mcq', q: 'أين تُوفيت أم النبي ﷺ آمنة بنت وهب وهي عائدة من المدينة إلى مكة؟', choices: ['بالأبواء', 'بخيبر', 'بتبوك', 'بالطائف'], correct: 0, explanation: 'فحملته أم أيمن رضي الله عنها إلى مكة.' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'tf', q: 'حادثة شق الصدر وقعت للنبي ﷺ في طفولته عند بني سعد كما في صحيح مسلم.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فطهره الملكان وأخرجا حظ الشيطان.' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'mcq', q: 'ما اسم الراهب الذي التقى بالنبي ﷺ في رحلته الأولى إلى الشام مع عمه أبي طالب؟', choices: ['بحيرى', 'النجاشي', 'هرقل', 'المقوقس'], correct: 0, explanation: 'فرأى علامات النبوة وأوصى أبا طالب بحفظه من أهل الكتاب.' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'mcq', q: 'من أول من آمن من النساء بالنبي ﷺ؟', choices: ['خديجة بنت خويلد رضي الله عنها', 'عائشة بنت أبي بكر', 'فاطمة الزهراء', 'حفصة بنت عمر'], correct: 0, explanation: 'وكانت سندًا ووزير صدق للنبي ﷺ.' },
+      { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'tf', q: 'قريش هي القبيلة التي ينتسب إليها النبي ﷺ وتليها في الشرف بنو هاشم.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ واصطفى الله من قريش كنانة ومن كنانة بني هاشم.' },
+
+      // Topic 2: Revelation & Start of Da'wah (18-33)
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'mcq', q: 'في أي غار بدأ نزول الوحي على النبي ﷺ؟', choices: ['غار حراء في جبل النور', 'غار ثور', 'كهف أصحاب الكهف', 'مسجد قباء'], correct: 0, explanation: 'كان يتحنث فيه الليالي ذوات العدد قبل أن يفجأه الحق.' },
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'mcq', q: 'ما أول آيات نزلت من القرآن الكريم؟', choices: ['«اقرأ باسم ربك الذي خلق» من سورة العلق', '«يا أيها المدثر قم فأنذر»', '«الحمد لله رب العالمين»', '«يس والقرآن الحكيم»'], correct: 0, explanation: 'ثم فتر الوحي مدة ثم نزلت «يا أيها المدثر» إيذانًا بالرسالة والإنذار.' },
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'tf', q: 'رجع النبي ﷺ بعد أول لقاء بجبريل يرتجف فطمأنته خديجة وذكّرته بخصاله الحميدة.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ قالت: «كلا والله ما يخزيك الله أبدًا، إنك لتصل الرحم وتحمل الكل...».' },
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'mcq', q: 'من هو الشيخ العالم الذي صدّق النبي ﷺ وقال: «ليتني كنت فيها جذعًا إذ يخرجك قومك»؟', choices: ['ورقة بن نوفل', 'أمية بن خلف', 'أبو جهل', 'عتبة بن ربيعة'], correct: 0, explanation: 'كان يقرأ الكتب وبيّن للنبي ﷺ أن هذا هو الناموس الذي نزل على موسى.' },
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'mcq', q: 'كم استمرت مرحلة الدعوة السرية في مكة؟', choices: ['ثلاث سنوات', 'عشر سنوات', 'سنة واحدة', 'ست سنوات'], correct: 0, explanation: 'وكانت دار الأرقم بن أبي الأرقم مركزًا للتربية والتعلم.' },
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'tf', q: 'أول من أسلم من الصبيان علي بن أبي طالب، ومن الموالي زيد بن حارثة، ومن الرجال الأحرار أبو بكر الصديق.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ رضي الله عنهم جميعًا.' },
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'mcq', q: 'بأي آية بدأت مرحلة الجهر بالدعوة إلى الله في مكة؟', choices: ['«فاصدع بما تؤمر وأعرض عن المشركين»', '«قل هو الله أحد»', '«إنا فتحنا لك فتحًا مبينًا»', '«قد أفلح المؤمنون»'], correct: 0, explanation: 'فصعد النبي ﷺ جبل الصفا وأنذر عشيرته الأقربين ثم قريشًا.' },
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'mcq', q: 'ما أسلوب قريش الأول في محاربة الدعوة بعد فشل المساومة؟', choices: ['الإيذاء الجسدي والنفسي، والسخرية، والمقاطعة، والتشويه', 'المناظرة العلمية الهادئة', 'قبول التوحيد جزئيًا', 'الهجرة الجماعية'], correct: 0, explanation: 'عُذّب المستضعفون كبلال وآل ياسر وصبروا حتى نصرهم الله.' },
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'tf', q: 'أول شهيدة في الإسلام هي سمية بنت خياط أم عمار بن ياسر رضي الله عنهما.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ قُتلت بحربة أبي جهل وهي ثابتة على التوحيد.' },
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'mcq', q: 'ما السورة التي نزلت لتُعلن بداية النذارة العامة بعد فترة الوحي؟', choices: ['سورة المدثر', 'سورة الفاتحة', 'سورة النصر', 'سورة المسد'], correct: 0, explanation: '«يا أيها المدثر * قم فأنذر».' },
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'tf', q: 'كان النبي ﷺ يجمع الصحابة في دار الأرقم بن أبي الأرقم سرًا لتعليمهم القرآن وتزكية نفوسهم.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ لحماية النواة الأولى للمؤمنين.' },
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'mcq', q: 'ما موقف أبي طالب عم النبي ﷺ من الدعوة؟', choices: ['حماه ودافع عنه ولم يسلم على الصحيح', 'أسلم مبكرًا وهاجر', 'عذّب النبي ﷺ', 'شارك في حصار شعب أبي طالب ضد النبي'], correct: 0, explanation: 'كان ناصرًا له بنسبه وحميته، ولم يكتب الله له الإسلام.' },
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'mcq', q: 'ماذا عرضت قريش على النبي ﷺ لإثنائه عن الدعوة؟', choices: ['المال، والملك، والسيادة، والعلاج', 'بناء مسجد كبير في مكة', 'إعطائه مفاتيح الكعبة فقط', 'إرسال وفد للمدينة'], correct: 0, explanation: 'فأبى ﷺ وقال كلمته المشهورة: «والله لو وضعوا الشمس في يميني...».' },
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'tf', q: 'من حكمة الدعوة السرية في البداية بناء العقيدة وتهيئة النفوس قبل مواجهة المجتمع.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فقه المراحل في الدعوة إلى الله.' },
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'mcq', q: 'ما اسم الصحابي الذي جهر بقراءة القرآن عند الكعبة فأوذي أذًى شديدًا؟', choices: ['عبد الله بن مسعود رضي الله عنه', 'سلمان الفارسي', 'حذيفة بن اليمان', 'أبو ذر الغفاري'], correct: 0, explanation: 'كان أول من جهر بالقرآن في مكة بعد النبي ﷺ.' },
+      { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'tf', q: 'كان نزول الوحي في غار حراء في شهر رمضان المبارك.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ «شهر رمضان الذي أنزل فيه القرآن».' },
+
+      // Topic 3: Migration to Abyssinia & Islam of Hamzah & Umar (34-50)
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'mcq', q: 'لماذا أشار النبي ﷺ على أصحابه بالهجرة إلى الحبشة؟', choices: ['لأن بها ملكًا لا يُظلم عنده أحد (النجاشي)', 'لأنها كانت عاصمة المسلمين', 'لفتحها عسكريًا', 'للتجارة في الذهب فقط'], correct: 0, explanation: 'كانت هجرة لحفظ الدين والنفس من فتنة قريش.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'mcq', q: 'من كان قائد وفد قريش إلى النجاشي لاسترداد المهاجرين؟', choices: ['عمرو بن العاص وعبد الله بن أبي ربيعة', 'أبو بكر وعمر', 'حمزة وعلي', 'سعد ومعاذ'], correct: 0, explanation: 'حملوا هدايا للبطارقة والنجاشي ليُسلمهم، فرفض النجاشي أن يظلمهم.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'tf', q: 'المتحدث باسم المهاجرين أمام النجاشي هو جعفر بن أبي طالب رضي الله عنه، وتلا عليه صدر سورة مريم.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فبكى النجاشي حتى بلّ لحيته وقال: إن هذا والذي جاء به موسى ليخرج من مشكاة واحدة.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'mcq', q: 'ما السبب المباشر لإسلام حمزة بن عبد المطلب رضي الله عنه؟', choices: ['غضبه لحماية ابن أخيه محمد ﷺ بعدما بلغه أذى أبي جهل له', 'رؤيا رآها في المدينة', 'مناظرة في سوق عكاظ', 'بعد غزوة بدر'], correct: 0, explanation: 'فضرب أبا جهل بقوسه وأعلن إسلامه، فكان عزًا للمسلمين.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'mcq', q: 'ما الدعاء الذي دعا به النبي ﷺ فاستجاب الله بإسلام عمر بن الخطاب؟', choices: ['«اللهم أعز الإسلام بأحب الرجلين إليك: بعمر بن الخطاب أو بأبي جهل»', '«اللهم اهزم الأحزاب»', '«اللهم ارحم الأنصار»', '«اللهم افتح خيبر»'], correct: 0, explanation: 'فكان عمر رضي الله عنه فتحًا ونصرًا وعزًا للإسلام.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'tf', q: 'أسلم عمر بن الخطاب رضي الله عنه بعد أن قرأ آيات من سورة طه في بيت أخته فاطمة وزوجها سعيد بن زيد.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فلما سمعها رقّ قلبه وذهب إلى دار الأرقم فأسلم.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'mcq', q: 'ما الأثر المباشر لإسلام حمزة وعمر رضي الله عنهما على المسلمين في مكة؟', choices: ['الجهر بالصلاة عند الكعبة وارتفاع معنويات المؤمنين', 'ترك مكة في اليوم نفسه', 'توقف الدعوة', 'المصالحة على عبادة الأصنام'], correct: 0, explanation: 'قال ابن مسعود: ما زلنا أعزة منذ أسلم عمر.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'tf', q: 'كانت الهجرة إلى الحبشة على مرحلتين (أولى وثانية) قبل الهجرة الكبرى إلى المدينة.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ وأقام بعضهم هناك حتى قدموا بعد خيبر.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'mcq', q: 'بأي لقب سُمّي حمزة بن عبد المطلب رضي الله عنه؟', choices: ['أسد الله وأسد رسوله', 'الفاروق', 'أمين هذه الأمة', 'حبر الأمة'], correct: 0, explanation: 'لشجاعته وثباته ونصرته للنبي ﷺ.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'mcq', q: 'بأي لقب سُمّي عمر بن الخطاب رضي الله عنه؟', choices: ['الفاروق', 'الصديق', 'ذو النورين', 'سيف الله'], correct: 0, explanation: 'لأن الله فرّق به بين الحق والباطل.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'tf', q: 'امتحن النجاشي المسلمين في عقيدتهم في عيسى عليه السلام فأجابوا بالحق الذي أنزله الله في القرآن.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ قالوا: هو عبد الله ورسوله وكلمته ألقاها إلى مريم وروح منه.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'mcq', q: 'ما الدرس التربوي من موقف النجاشي العادل تجاه المهاجرين؟', choices: ['العدل يرفع الأمم ويحفظ الحقوق ولو اختلف الدين', 'التعصب يبني الدول', 'الظلم يجلب النصر', 'إهمال المظلومين'], correct: 0, explanation: 'ولذلك صلى عليه النبي ﷺ صلاة الغائب لما مات.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'mcq', q: 'من الصحابي الذي كان يعلّم أخت عمر وزوجها القرآن قبل إسلام عمر؟', choices: ['خباب بن الأرت رضي الله عنه', 'بلال بن رباح', 'صهيب الرومي', 'مصعب بن عمير'], correct: 0, explanation: 'فاختبأ لما سمع وقع قدمي عمر ثم خرج فبيّن له أثر القرآن.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'tf', q: 'أعلن عمر بن الخطاب إسلامه سرًا ولم يخبر قريشًا خوفًا منهم.', choices: ['خطأ', 'صح'], correct: 0, explanation: 'خطأ؛ بل ذهب إلى أشد الناس عداوةً (أبي جهل) فأخبره وأعلن إسلامه علانية.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'mcq', q: 'ما اسم زوجة جعفر بن أبي طالب التي هاجرت معه إلى الحبشة؟', choices: ['أسماء بنت عميس رضي الله عنها', 'زينب بنت جحش', 'أم سلمة', 'صفية بنت حيي'], correct: 0, explanation: 'ورُزقت منه في الحبشة، ثم عادت معه إلى المدينة.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'mcq', q: 'أي من الآتي يُعدّ من أبرز ثمرات الهجرة إلى الحبشة؟', choices: ['حماية المستضعفين ونشر صورة الإسلام العادلة خارج مكة', 'انقطاع الصلة بالنبي ﷺ', 'إلغاء الجهاد', 'التنازل عن التوحيد'], correct: 0, explanation: 'فكانت مقدمة وتمهيدًا لانتشار الدعوة.' },
+      { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'tf', q: 'إسلام حمزة وعمر رضي الله عنهما يُعدّ من أعظم بشائر التمكين في العهد المكي.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فقد غيّر ميزان القوة المعنوية في مكة.' }
+    ];
+
+    const state = {
+      answers: {},
+      singleMode: false,
+      currentIndex: 0,
+      showOnlyUnanswered: false,
+      qTypeFilter: 'all',
+      searchQuery: '',
+      elapsedSeconds: 0,
+      timerRunning: true,
+      lastResult: null,
+      reviewFilter: 'all'
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function saveState() {
+      try {
+        const payload = {
+          studentName: $('studentName').value,
+          studentGroup: $('studentGroup').value,
+          studentSeatOrEmail: $('studentSeatOrEmail').value,
+          answers: state.answers,
+          elapsedSeconds: state.elapsedSeconds
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.studentName) $('studentName').value = data.studentName;
+        if (data.studentGroup) $('studentGroup').value = data.studentGroup;
+        if (data.studentSeatOrEmail) $('studentSeatOrEmail').value = data.studentSeatOrEmail;
+        if (data.answers && typeof data.answers === 'object') state.answers = data.answers;
+        if (typeof data.elapsedSeconds === 'number') state.elapsedSeconds = data.elapsedSeconds;
+      } catch (_) {}
+    }
+
+    function formatTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function renderQuestions() {
+      const form = $('questionsForm');
+      form.innerHTML = QUESTIONS.map((item, i) => {
+        const isTf = item.type === 'tf';
+        const picked = state.answers[i];
+        return `
+          <div id="qcard_${i}" class="question-card bg-white rounded-2xl border border-stone-200 p-5 sm:p-6 shadow-sm space-y-3.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="text-sm sm:text-base font-extrabold text-[#134e4a] leading-relaxed flex-1">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#fef3c7] text-[#92400e] text-xs font-extrabold ml-2">${i + 1}</span>
+                ${item.q}
+                <span class="text-rose-600 mr-1">*</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#faf8f2] border border-stone-200 text-[#92400e] text-[11px] font-bold">${item.topic}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-slate-600 text-[11px] font-bold">${isTf ? 'صح / خطأ' : 'اختيار من متعدد'}</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 ${isTf ? 'sm:grid-cols-2' : ''} gap-2.5">
+              ${item.choices.map((ch, cIdx) => {
+                const inputId = `q_${i}_c_${cIdx}`;
+                const checkedAttr = picked === cIdx ? 'checked' : '';
+                return `
+                  <div class="relative">
+                    <input type="radio" id="${inputId}" name="q_${i}" value="${cIdx}" class="option-radio sr-only" ${checkedAttr} />
+                    <label for="${inputId}" class="option-label flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 hover:border-[#0f766e] cursor-pointer text-sm transition">
+                      <span class="option-dot w-4 h-4 rounded-full border-2 border-stone-400 shrink-0"></span>
+                      <span>${ch}</span>
+                    </label>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      form.querySelectorAll('input[type="radio"]').forEach(r => {
+        r.addEventListener('change', (e) => {
+          const idx = Number(e.target.name.replace('q_', ''));
+          state.answers[idx] = Number(e.target.value);
+          updateProgress();
+          saveState();
+          applyDisplayMode();
+        });
+      });
+    }
+
+    function updateProgress() {
+      const total = QUESTIONS.length;
+      const done = Object.keys(state.answers).length;
+      $('progressText').textContent = `تمت الإجابة على ${done} من ${total}`;
+      $('progressBar').style.width = `${Math.round((done / total) * 100)}%`;
+    }
+
+    function applyDisplayMode() {
+      const cards = $('questionsForm').querySelectorAll('.question-card');
+      const total = QUESTIONS.length;
+      const query = state.searchQuery.trim();
+
+      cards.forEach((card, i) => {
+        const item = QUESTIONS[i];
+        const unanswered = state.answers[i] === undefined;
+        const matchesType = state.qTypeFilter === 'all' || item.type === state.qTypeFilter;
+        const matchesSearch = !query || item.q.includes(query) || item.topic.includes(query) || item.choices.some(c => c.includes(query));
+
+        let show = matchesType && matchesSearch;
+        if (state.singleMode) {
+          show = (i === state.currentIndex);
+        } else if (state.showOnlyUnanswered) {
+          show = show && unanswered;
+        }
+        card.classList.toggle('hidden', !show);
+      });
+
+      $('singleNavBar').classList.toggle('hidden', !state.singleMode);
+      if (state.singleMode) {
+        $('singleQCounter').textContent = `السؤال ${state.currentIndex + 1} من ${total}`;
+        $('btnPrevQ').disabled = state.currentIndex === 0;
+        $('btnNextQ').disabled = state.currentIndex === total - 1;
+        $('btnPrevQ').classList.toggle('opacity-40', state.currentIndex === 0);
+        $('btnNextQ').classList.toggle('opacity-40', state.currentIndex === total - 1);
+      }
+    }
+
+    function jumpUnanswered() {
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        if (state.answers[i] === undefined) {
+          if (state.singleMode) {
+            state.currentIndex = i;
+            applyDisplayMode();
+          }
+          const card = $(`qcard_${i}`);
+          card.classList.remove('hidden');
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.add('ring-2', 'ring-amber-400');
+          setTimeout(() => card.classList.remove('ring-2', 'ring-amber-400'), 1800);
+          return;
+        }
+      }
+      showToast('أحسنتِ! جميع الأسئلة مجاب عنها.');
+    }
+
+    function submitExam() {
+      const name = $('studentName').value.trim();
+      const group = $('studentGroup').value.trim() || 'مجموعة الخميس — السيرة';
+      const seatOrEmail = $('studentSeatOrEmail').value.trim() || 'غير محدد';
+
+      if (!name) {
+        showToast('يرجى إدخال اسم الطالبة قبل تسليم الاختبار.');
+        $('studentName').focus();
+        $('studentName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const missing = QUESTIONS.findIndex((_, i) => state.answers[i] === undefined);
+      if (missing !== -1) {
+        showToast(`يرجى الإجابة عن السؤال رقم ${missing + 1} قبل التسليم.`);
+        jumpUnanswered();
+        return;
+      }
+
+      state.timerRunning = false;
+      let score = 0;
+      const topics = {};
+      const details = QUESTIONS.map((item, i) => {
+        const picked = state.answers[i];
+        const isCorrect = picked === item.correct;
+        if (isCorrect) score++;
+        if (!topics[item.topic]) topics[item.topic] = { correct: 0, total: 0 };
+        topics[item.topic].total++;
+        if (isCorrect) topics[item.topic].correct++;
+
+        return {
+          index: i + 1,
+          topic: item.topic,
+          type: item.type,
+          q: item.q,
+          userText: item.choices[picked],
+          correctText: item.choices[item.correct],
+          isCorrect,
+          explanation: item.explanation
+        };
+      });
+
+      const total = QUESTIONS.length;
+      const percent = Math.round((score / total) * 100);
+      const result = {
+        studentName: name,
+        studentGroup: group,
+        studentSeatOrEmail: seatOrEmail,
+        elapsed: formatTimer(state.elapsedSeconds),
+        date: new Date().toLocaleString('ar-EG'),
+        score,
+        total,
+        percent,
+        topics,
+        details
+      };
+
+      state.lastResult = result;
+      renderResults(result);
+    }
+
+    function renderResults(res) {
+      $('resScore').textContent = `${res.score}/${res.total}`;
+      $('resPercent').textContent = `${res.percent}%`;
+      $('resCorrect').textContent = res.score;
+      $('resWrong').textContent = res.total - res.score;
+      $('resStudentName').textContent = res.studentName;
+      $('resStudentGroup').textContent = res.studentGroup;
+      $('resStudentSeat').textContent = res.studentSeatOrEmail;
+      $('resElapsed').textContent = res.elapsed;
+      $('resDate').textContent = res.date;
+
+      const badge = $('resBadge');
+      const fb = $('resFeedback');
+      if (res.percent >= 90) {
+        badge.className = 'px-4 py-2 rounded-2xl text-sm font-extrabold bg-emerald-100 text-emerald-900';
+        badge.textContent = 'ممتازة ومتقنة ✦';
+        fb.textContent = 'ما شاء الله لا قوة إلا بالله! إتقان رائع للسيرة النبوية العطرة، جمعنا الله وإياكِ في جنته مع النبي ﷺ.';
+      } else if (res.percent >= 75) {
+        badge.className = 'px-4 py-2 rounded-2xl text-sm font-extrabold bg-teal-100 text-teal-900';
+        badge.textContent = 'جيد جدًا';
+        fb.textContent = 'أحسنتِ بارك الله فيكِ! راجعي النقاط القليلة في المراجعة التفصيلية لتكتمل الفائدة.';
+      } else if (res.percent >= 60) {
+        badge.className = 'px-4 py-2 rounded-2xl text-sm font-extrabold bg-amber-100 text-amber-900';
+        badge.textContent = 'ناجحة — تحتاج مراجعة';
+        fb.textContent = 'سعي طيب، يُنصح بقراءة الشروح المرفقة بالأسفل وإعادة المحاولة لتثبيت الأحداث.';
+      } else {
+        badge.className = 'px-4 py-2 rounded-2xl text-sm font-extrabold bg-rose-100 text-rose-900';
+        badge.textContent = 'تحتاج إعادة مذاكرة';
+        fb.textContent = 'لا بأس أبدًا، راجعي محاور السيرة النبوية ثم أعيدي الاختبار بثقة.';
+      }
+
+      $('topicBreakdown').innerHTML = Object.entries(res.topics).map(([tName, stat]) => {
+        const pct = Math.round((stat.correct / stat.total) * 100);
+        return `
+          <div class="p-4 rounded-2xl bg-[#faf8f2] border border-stone-200 space-y-1.5">
+            <div class="text-xs font-extrabold text-[#134e4a]">${tName}</div>
+            <div class="text-lg font-extrabold text-[#0f766e]">${stat.correct} / ${stat.total} <span class="text-xs text-slate-500">(${pct}%)</span></div>
+            <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+              <div class="h-full bg-[#0f766e]" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      state.reviewFilter = 'all';
+      renderReview();
+      $('examSection').classList.add('hidden');
+      $('resultSection').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderReview() {
+      const res = state.lastResult;
+      if (!res) return;
+
+      document.querySelectorAll('.rev-filter').forEach(btn => {
+        const active = btn.dataset.filter === state.reviewFilter;
+        btn.className = active
+          ? 'rev-filter px-4 py-2 rounded-xl bg-[#134e4a] text-white text-sm font-bold'
+          : 'rev-filter px-4 py-2 rounded-xl bg-white border border-stone-300 text-slate-700 text-sm font-bold';
+      });
+
+      const list = res.details.filter(d => {
+        if (state.reviewFilter === 'wrong') return !d.isCorrect;
+        if (state.reviewFilter === 'correct') return d.isCorrect;
+        return true;
+      });
+
+      $('reviewContainer').innerHTML = list.length
+        ? list.map(d => `
+          <div class="bg-white rounded-2xl border ${d.isCorrect ? 'border-emerald-200' : 'border-rose-200'} p-5 space-y-2 print-flat">
+            <div class="flex items-start justify-between gap-3">
+              <h4 class="font-extrabold text-[#134e4a] text-sm sm:text-base">${d.index}. ${d.q}</h4>
+              <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-extrabold ${d.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                ${d.isCorrect ? 'صحيح' : 'خطأ'}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm"><strong>إجابتكِ:</strong> <span class="${d.isCorrect ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold'}">${d.userText}</span></p>
+            ${!d.isCorrect ? `<p class="text-xs sm:text-sm"><strong>الإجابة الصحيحة:</strong> <span class="text-emerald-800 font-bold">${d.correctText}</span></p>` : ''}
+            <p class="text-xs sm:text-sm text-slate-700 bg-[#faf8f2] p-3 rounded-xl border border-stone-200"><strong>الشرح:</strong> ${d.explanation}</p>
+          </div>
+        `).join('')
+        : `<div class="bg-white rounded-2xl border border-stone-200 p-6 text-center text-sm font-bold text-slate-500">لا توجد أسئلة مطابقة لهذا الفلتر.</div>`;
+    }
+
+    function downloadCsv(filename, rows) {
+      const csv = '\uFEFF' + rows.map(row =>
+        row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
+      ).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportBankCsv() {
+      const rows = [['اليوم', 'المحور', 'رقم السؤال', 'النوع', 'السؤال', 'الاختيارات', 'الإجابة الصحيحة', 'الشرح']];
+      QUESTIONS.forEach((item, idx) => {
+        rows.push([
+          'يوم الخميس',
+          item.topic,
+          idx + 1,
+          item.type === 'tf' ? 'صح / خطأ' : 'اختيار من متعدد',
+          item.q,
+          item.choices.join(' | '),
+          item.choices[item.correct],
+          item.explanation
+        ]);
+      });
+      downloadCsv('exam_seerah_bank.csv', rows);
+      showToast('تم تصدير بنك الأسئلة (50 سؤالًا) بصيغة CSV.');
+    }
+
+    function exportResultCsv() {
+      const r = state.lastResult;
+      if (!r) return;
+      const rows = [
+        ['اسم الطالبة', 'المجموعة', 'الجلوس/البريد', 'الاختبار', 'الدرجة', 'النسبة', 'الوقت', 'رقم السؤال', 'المحور', 'السؤال', 'إجابة الطالبة', 'الإجابة الصحيحة', 'الحالة'],
+        ...r.details.map(d => [
+          r.studentName, r.studentGroup, r.studentSeatOrEmail, 'السيرة النبوية',
+          `${r.score}/${r.total}`, `${r.percent}%`, r.elapsed, d.index, d.topic, d.q, d.userText, d.correctText, d.isCorrect ? 'صحيح' : 'خطأ'
+        ])
+      ];
+      downloadCsv('exam_seerah_result.csv', rows);
+      showToast('تم تصدير النتيجة بصيغة CSV.');
+    }
+
+    function copySummary() {
+      const r = state.lastResult;
+      if (!r) return;
+      const topicLines = Object.entries(r.topics).map(([k, v]) => `- ${k}: ${v.correct}/${v.total}`);
+      const text = [
+        '✦ نتيجة اختبار السيرة النبوية (يوم الخميس) — أكاديمية الوسام',
+        'المعلمة أم آدم | @WessamEmara',
+        `الطالبة: ${r.studentName} (${r.studentGroup})`,
+        `الجلوس / البريد: ${r.studentSeatOrEmail}`,
+        `الدرجة: ${r.score} / ${r.total} (${r.percent}%)`,
+        ...topicLines,
+        `الوقت المستغرق: ${r.elapsed}`,
+        `التاريخ: ${r.date}`
+      ].join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ ملخص النتيجة لتيليجرام / واتساب.');
+      } catch (_) {
+        showToast('تعذر النسخ التلقائي.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Init
+    loadState();
+    renderQuestions();
+    updateProgress();
+    $('timerBadge').textContent = `الوقت: ${formatTimer(state.elapsedSeconds)}`;
+
+    setInterval(() => {
+      if (!state.timerRunning) return;
+      state.elapsedSeconds++;
+      $('timerBadge').textContent = `الوقت: ${formatTimer(state.elapsedSeconds)}`;
+      if (state.elapsedSeconds % 10 === 0) saveState();
+    }, 1000);
+
+    ['studentName', 'studentGroup', 'studentSeatOrEmail'].forEach(id => {
+      $(id).addEventListener('input', saveState);
+    });
+
+    $('btnToggleTimer').addEventListener('click', () => {
+      state.timerRunning = !state.timerRunning;
+      showToast(state.timerRunning ? 'تم تشغيل المؤقت.' : 'تم إيقاف المؤقت مؤقتًا.');
+    });
+
+    $('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      state.singleMode = false;
+      $('btnToggleMode').textContent = 'وضع سؤال بسؤال';
+      applyDisplayMode();
+    });
+
+    document.querySelectorAll('.qtype-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.qTypeFilter = btn.dataset.qtype;
+        state.singleMode = false;
+        $('btnToggleMode').textContent = 'وضع سؤال بسؤال';
+        document.querySelectorAll('.qtype-btn').forEach(b => {
+          b.className = b.dataset.qtype === state.qTypeFilter
+            ? 'qtype-btn px-3 py-1.5 rounded-xl bg-[#134e4a] text-white text-xs font-bold'
+            : 'qtype-btn px-3 py-1.5 rounded-xl bg-white border border-stone-300 text-slate-700 text-xs font-bold';
+        });
+        applyDisplayMode();
+      });
+    });
+
+    $('btnExportBankHeader').addEventListener('click', exportBankCsv);
+    $('btnExportBankResult').addEventListener('click', exportBankCsv);
+    $('btnExportResultCsv').addEventListener('click', exportResultCsv);
+    $('btnCopySummary').addEventListener('click', copySummary);
+    $('btnPrintPdf').addEventListener('click', () => window.print());
+    $('btnJumpTop').addEventListener('click', () => {
+      $('resultSection').classList.add('hidden');
+      $('examSection').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    $('btnJumpUnanswered').addEventListener('click', jumpUnanswered);
+    $('btnToggleMode').addEventListener('click', () => {
+      state.singleMode = !state.singleMode;
+      state.showOnlyUnanswered = false;
+      $('btnToggleMode').textContent = state.singleMode ? 'عرض كل الأسئلة' : 'وضع سؤال بسؤال';
+      $('btnFilterUnanswered').textContent = 'غير المجاب عنها فقط';
+      applyDisplayMode();
+    });
+
+    $('btnFilterUnanswered').addEventListener('click', () => {
+      state.singleMode = false;
+      $('btnToggleMode').textContent = 'وضع سؤال بسؤال';
+      state.showOnlyUnanswered = !state.showOnlyUnanswered;
+      $('btnFilterUnanswered').textContent = state.showOnlyUnanswered ? 'عرض كل الأسئلة' : 'غير المجاب عنها فقط';
+      applyDisplayMode();
+    });
+
+    $('btnPrevQ').addEventListener('click', () => {
+      if (state.currentIndex > 0) { state.currentIndex--; applyDisplayMode(); }
+    });
+    $('btnNextQ').addEventListener('click', () => {
+      if (state.currentIndex < QUESTIONS.length - 1) { state.currentIndex++; applyDisplayMode(); }
+    });
+
+    $('btnClearAnswers').addEventListener('click', () => {
+      state.answers = {};
+      $('questionsForm').querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+      updateProgress();
+      saveState();
+      showToast('تم مسح الإجابات.');
+    });
+
+    $('btnSubmitExam').addEventListener('click', submitExam);
+
+    $('btnRetake').addEventListener('click', () => {
+      state.answers = {};
+      state.currentIndex = 0;
+      state.elapsedSeconds = 0;
+      state.timerRunning = true;
+      $('questionsForm').querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+      updateProgress();
+      saveState();
+      applyDisplayMode();
+      $('resultSection').classList.add('hidden');
+      $('examSection').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.querySelectorAll('.rev-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.reviewFilter = btn.dataset.filter;
+        renderReview();
+      });
+    });
+  </script>
+</body>
+</html>
