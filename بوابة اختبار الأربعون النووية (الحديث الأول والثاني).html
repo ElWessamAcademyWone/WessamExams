@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار الأربعون النووية (الحديث الأول والثاني) | أكاديمية الوسام</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ivory: #faf8f2;
+      --emerald-900: #134e4a;
+      --emerald-700: #0f766e;
+      --gold-600: #b45309;
+      --gold-100: #fef3c7;
+    }
+
+    body {
+      font-family: 'Tajawal', 'Cairo', sans-serif;
+      background-color: var(--ivory);
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    .forms-top-accent {
+      height: 10px;
+      background: linear-gradient(90deg, #0f766e 0%, #134e4a 58%, #b45309 100%);
+    }
+
+    .question-card {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .question-card:focus-within {
+      border-color: #0f766e;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .option-radio:checked + .option-label {
+      border-color: #0f766e;
+      background-color: #f0fdfa;
+      color: #134e4a;
+      font-weight: 700;
+    }
+
+    .option-radio:checked + .option-label .option-dot {
+      border-color: #0f766e;
+      background-color: #0f766e;
+      box-shadow: inset 0 0 0 3px #f0fdfa;
+    }
+
+    .sticky-glass {
+      backdrop-filter: blur(8px);
+      background-color: rgba(255, 255, 255, 0.94);
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-flat {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Brand Header -->
+  <header class="bg-[#134e4a] text-white border-b-4 border-[#b45309] shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 text-center sm:text-right">
+        <div class="w-11 h-11 rounded-2xl bg-[#fef3c7] text-[#134e4a] flex items-center justify-center font-extrabold text-xl shadow shrink-0">
+          ✦
+        </div>
+        <div>
+          <p class="text-xs text-[#fde68a] font-semibold">أكاديمية الوسام للقرآن الكريم والسنة النبوية والعلوم الشرعية</p>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">المعلمة أم آدم | @WessamEmara</h1>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2 no-print">
+        <button id="btnExportBankHeader" type="button" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-bold transition">
+          تصدير بنك الأسئلة CSV
+        </button>
+        <button id="btnJumpTop" type="button" class="px-3.5 py-2 rounded-xl bg-[#fef3c7] text-[#134e4a] hover:bg-[#fde68a] text-xs sm:text-sm font-bold transition">
+          اختبار الثلاثاء
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] bg-[#134e4a] text-white px-5 py-3 rounded-2xl shadow-2xl border border-[#f59e0b] text-sm font-bold text-center"></div>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- EXAM SECTION -->
+    <section id="examSection" class="space-y-5">
+      <!-- Sticky Progress Bar -->
+      <div class="sticky top-2 z-30 sticky-glass rounded-2xl border border-stone-200 shadow-md px-4 py-3 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span id="progressText" class="text-sm font-extrabold text-[#134e4a]">تمت الإجابة على 0 من 50</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnToggleMode" type="button" class="px-3 py-1.5 rounded-xl bg-teal-50 text-[#0f766e] hover:bg-teal-100 text-xs font-bold transition">
+              وضع سؤال بسؤال
+            </button>
+            <button id="btnFilterUnanswered" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-stone-300 text-slate-700 hover:bg-stone-50 text-xs font-bold transition">
+              غير المجاب عنها فقط
+            </button>
+            <button id="btnJumpUnanswered" type="button" class="px-3 py-1.5 rounded-xl bg-[#fef3c7] text-[#92400e] hover:bg-[#fde68a] text-xs font-bold transition">
+              أول سؤال غير مجاب
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-[#0f766e] transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Form Banner Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden print-flat">
+        <div class="forms-top-accent"></div>
+        <div class="p-6 sm:p-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-[#fef3c7] text-[#92400e] text-xs font-extrabold">
+              يوم الثلاثاء • الأربعون النووية
+            </span>
+            <span class="px-3 py-1 rounded-full bg-teal-50 text-[#0f766e] text-xs font-extrabold">
+              50 سؤالًا (30 اختيار من متعدد + 20 صح/خطأ)
+            </span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#134e4a]">
+            اختبار الأربعون النووية: الحديث الأول (النيات) والحديث الثاني (حديث جبريل عليه السلام)
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            اختبار شامل ودقيق يغطي الرواة والألفاظ ومحل النية وهجرة أم قيس والإخلاص والرياء، وأركان الإسلام والإيمان والقدر والإحسان وأمارات الساعة وفوائد الحديثين.
+          </p>
+
+          <!-- Student Info -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 bg-[#faf8f2] p-4 rounded-2xl border border-stone-200">
+            <div>
+              <label for="studentName" class="block text-sm font-bold text-[#134e4a] mb-1.5">
+                اسم الطالبة (الثلاثي) <span class="text-rose-600">*</span>
+              </label>
+              <input id="studentName" type="text" placeholder="مثال: عائشة إبراهيم علي"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-[#0f766e] text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="studentGroup" class="block text-sm font-bold text-[#134e4a] mb-1.5">
+                المجموعة / الحلقة
+              </label>
+              <input id="studentGroup" type="text" placeholder="مثال: أكاديمية الوسام — مجموعة الحديث"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-[#0f766e] text-sm font-semibold" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Questions Form -->
+      <form id="questionsForm" class="space-y-4"></form>
+
+      <!-- Single-Question Nav -->
+      <div id="singleNavBar" class="hidden bg-white rounded-2xl border border-stone-200 p-4 flex items-center justify-between gap-3 no-print">
+        <button id="btnPrevQ" type="button" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-sm font-bold transition">
+          ← السؤال السابق
+        </button>
+        <span id="singleQCounter" class="text-sm font-extrabold text-[#134e4a]">السؤال 1 من 50</span>
+        <button id="btnNextQ" type="button" class="px-4 py-2 rounded-xl bg-[#0f766e] hover:bg-[#134e4a] text-white text-sm font-bold transition">
+          السؤال التالي →
+        </button>
+      </div>
+
+      <!-- Submit Actions -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-5 flex flex-wrap items-center justify-between gap-3 no-print">
+        <button id="btnClearAnswers" type="button" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-sm font-bold transition">
+          مسح الإجابات
+        </button>
+        <button id="btnSubmitExam" type="button" class="px-7 py-3 rounded-xl bg-[#134e4a] hover:bg-[#0f766e] text-white text-sm sm:text-base font-extrabold shadow transition">
+          تسليم الاختبار وعرض النتيجة
+        </button>
+      </div>
+    </section>
+
+    <!-- RESULT SECTION -->
+    <section id="resultSection" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden print-flat">
+        <div class="forms-top-accent"></div>
+        <div class="p-6 sm:p-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-extrabold text-[#b45309]">نتيجة التصحيح الفوري — يوم الثلاثاء</p>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-[#134e4a]">اختبار الأربعون النووية (الحديث الأول والثاني)</h2>
+            </div>
+            <div id="resBadge" class="px-4 py-2 rounded-2xl text-sm font-extrabold"></div>
+          </div>
+
+          <p id="resFeedback" class="p-4 rounded-2xl bg-[#faf8f2] border border-stone-200 text-sm sm:text-base font-bold text-[#134e4a]"></p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="p-4 rounded-2xl bg-[#faf8f2] border border-stone-200">
+              <div class="text-xs text-slate-500 font-bold">الدرجة</div>
+              <div id="resScore" class="text-2xl font-extrabold text-[#134e4a] mt-1">0/50</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#faf8f2] border border-stone-200">
+              <div class="text-xs text-slate-500 font-bold">النسبة المئوية</div>
+              <div id="resPercent" class="text-2xl font-extrabold text-[#0f766e] mt-1">0%</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <div class="text-xs text-emerald-700 font-bold">صحيح</div>
+              <div id="resCorrect" class="text-2xl font-extrabold text-emerald-800 mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+              <div class="text-xs text-rose-700 font-bold">خطأ</div>
+              <div id="resWrong" class="text-2xl font-extrabold text-rose-800 mt-1">0</div>
+            </div>
+          </div>
+
+          <!-- Topic Breakdown -->
+          <div class="space-y-3 pt-2">
+            <h3 class="text-base font-extrabold text-[#134e4a]">تفصيل الدرجات حسب الحديث</h3>
+            <div id="topicBreakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div class="flex flex-wrap gap-4 text-sm text-slate-700 border-t border-stone-100 pt-4">
+            <span><strong>الطالبة:</strong> <span id="resStudentName"></span></span>
+            <span><strong>المجموعة:</strong> <span id="resStudentGroup"></span></span>
+            <span><strong>التاريخ:</strong> <span id="resDate"></span></span>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5 no-print">
+            <button id="btnCopySummary" type="button" class="px-4 py-2.5 rounded-xl bg-[#0f766e] hover:bg-[#134e4a] text-white text-sm font-bold transition">
+              نسخ ملخص النتيجة لتيليجرام / واتساب
+            </button>
+            <button id="btnExportResultCsv" type="button" class="px-4 py-2.5 rounded-xl bg-[#fef3c7] hover:bg-[#fde68a] text-[#134e4a] text-sm font-bold transition">
+              تصدير النتيجة CSV
+            </button>
+            <button id="btnExportBankResult" type="button" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-sm font-bold transition">
+              تصدير بنك الأسئلة CSV
+            </button>
+            <button id="btnPrintPdf" type="button" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-sm font-bold transition">
+              طباعة / حفظ PDF
+            </button>
+            <button id="btnRetake" type="button" class="px-4 py-2.5 rounded-xl border border-[#0f766e] text-[#0f766e] hover:bg-teal-50 text-sm font-bold transition">
+              إعادة الاختبار
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review Filters -->
+      <div class="flex flex-wrap gap-2 no-print">
+        <button data-filter="all" type="button" class="rev-filter px-4 py-2 rounded-xl bg-[#134e4a] text-white text-sm font-bold">جميع الأسئلة</button>
+        <button data-filter="wrong" type="button" class="rev-filter px-4 py-2 rounded-xl bg-white border border-stone-300 text-slate-700 text-sm font-bold">الأخطاء فقط</button>
+        <button data-filter="correct" type="button" class="rev-filter px-4 py-2 rounded-xl bg-white border border-stone-300 text-slate-700 text-sm font-bold">الصحيحة فقط</button>
+      </div>
+
+      <div id="reviewContainer" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Brand Footer -->
+  <footer class="bg-[#134e4a] text-white border-t-4 border-[#b45309] mt-10">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
+      <span class="font-bold">المعلمة أم آدم | @WessamEmara</span>
+      <span class="text-[#fde68a]">أكاديمية الوسام — اختبار الأربعون النووية (يوم الثلاثاء)</span>
+    </div>
+  </footer>
+
+  <script>
+    // 50 comprehensive non-repetitive questions (30 MCQ + 20 True/False)
+    const QUESTIONS = [
+      // Hadith 1: Intentions (1-22)
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'من راوي حديث «إنما الأعمال بالنيات»؟', choices: ['عمر بن الخطاب رضي الله عنه', 'أبو هريرة رضي الله عنه', 'أنس بن مالك رضي الله عنه', 'معاذ بن جبل رضي الله عنه'], correct: 0, explanation: 'سمعه من النبي ﷺ على المنبر، وهو أول حديث في صحيح البخاري.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'ما معنى أداة «إنما» في بداية الحديث الأول؟', choices: ['الحصر والقصر؛ أي لا عمل معتبر شرعًا إلا بنية', 'الاحتمال والشك', 'التقليل فقط', 'النداء'], correct: 0, explanation: 'تدل على توقف صحة العمل وقبوله على النية.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'ما معنى «وإنما لكل امرئ ما نوى»؟', choices: ['لكل عامل جزاء وثواب بحسب نيته التي قصدها', 'كل إنسان يملك كل ما يتمناه', 'النية تغني عن العمل', 'الثواب متساوٍ للجميع'], correct: 0, explanation: 'تأكيد على أن القصد يحدد قيمة العمل ومثوبته.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'tf', q: 'محل النية القلب، ولا يُشرع التلفظ بها باللسان في العبادات.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فلم يثبت عن النبي ﷺ التلفظ بالنية في الصلاة أو الصيام.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'ما قصة «مهاجر أم قيس» المرتبطة بحديث النيات؟', choices: ['رجل هاجر من مكة إلى المدينة لأجل الزواج بامرأة تُدعى أم قيس', 'رجل هاجر لطلب العلم', 'تاجر هاجر لبيع الذهب', 'رجل هاجر لنصرة قريش'], correct: 0, explanation: 'فكانت هجرته لما هاجر إليه، وبُيّن أن الدنيا لا تساوي ثواب الهجرة لله.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'tf', q: 'يمكن تحويل العادات والمباحات (كالنوم والأكل والعمل) إلى عبادات يؤجر عليها العبد بالنية الصالحة.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ إذا قصد بها التقوي على طاعة الله وإعفاف النفس.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'tf', q: 'النية الحسنة تبيح العمل المحرم وتجعله طاعة مقبولة.', choices: ['خطأ', 'صح'], correct: 0, explanation: 'خطأ؛ بل لا بد أن يكون العمل مشروعًا في أصله، فالصلاح لا يأتي بالحرام.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'ما الفرق الأساسي بين الإخلاص والرياء؟', choices: ['الإخلاص إرادة وجه الله، والرياء إرادة مدح الناس ورؤيتهم', 'الإخلاص في العلن والرياء في السر', 'لا فرق بينهما', 'الإخلاص خاص بالعلماء فقط'], correct: 0, explanation: 'الرياء يُحبط العمل أو ينقص أجره وهو الشرك الأصغر.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'tf', q: 'يُستحب للمؤمن تجديد نيته ومراجعتها قبل العمل وأثناءه وبعده.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ لأن القلب يتقلب ويحتاج إلى مجاهدة مستمرة.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'ما الوظيفة الثانية للنية في العبادات المحضة (كالصلاة والصيام) بعد الإخلاص؟', choices: ['تمييز العبادات بعضها عن بعض (مثل الظهر من العصر أو الفرض من النفل)', 'إخبار الناس بها', 'زيادة عدد الركعات', 'إسقاط الوضوء'], correct: 0, explanation: 'النية تميز العادة عن العبادة وتميز العبادة عن العبادة.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'لماذا بدأ الإمام النووي كتابه «الأربعين النووية» بحديث النيات؟', choices: ['لتذكير طالب العلم والقارئ بإخلاص النية لله في البداية', 'لأنه آخر حديث قاله النبي ﷺ', 'لأنه يتحدث عن البيع والشراء', 'لأنه أطول حديث'], correct: 0, explanation: 'وذلك سنة للعلماء كالبخاري رحمه الله.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'tf', q: 'إذا عمل الإنسان الخير لله وحده ثم أثنى الناس عليه من غير أن يطلب ذلك فهذا لا يفسد إخلاصه.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فهذا من عاجل بشرى المؤمن.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'من هو الإمام الذي قال عن حديث النيات إنه يدخل في ثلث العلم؟', choices: ['الإمام الشافعي رحمه الله', 'الإمام الطبري', 'ابن كثير', 'ابن خلدون'], correct: 0, explanation: 'لأن كسب العبد يكون بقلبه ولسانه وجوارحه، والنية هي عمل القلب.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'tf', q: 'النية لغةً هي القصد والعزم والتوجه نحو الشيء.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ وشرعًا إرادة التقرب إلى الله وامتثال أمره.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'ما حكم الهجرة من بلد الكفر أو المعصية إلى بلد الإيمان والطاعة عند القدرة؟', choices: ['مشروعة ومأجورة وتستمر بهجرة الذنوب كل يوم', 'محرمة مطلقًا', 'خاصة بعهد نوح', 'مكروهة'], correct: 0, explanation: 'وأعظم الهجرة اليوم هجرة ما نهى الله عنه.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'ما الشرطان المتلازمان لقبول أي عمل صالح عند الله؟', choices: ['الإخلاص لله وموافقة هدي النبي ﷺ', 'كثرة المال والجاه', 'السرعة والصوت العالي', 'معرفة الناس بالعمل'], correct: 0, explanation: 'حديث النيات شرط الإخلاص، وحديث رد المحدثات شرط المتابعة.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'tf', q: 'يأثم من صلى الفرض بنية التظاهر بالصلاح أمام الناس دون قصد وجه الله.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فالرياء يحبط العمل ويفسد النية.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'كيف يحوّل الموظف أو الأم أعمالهما اليومية المعتادة إلى عبادات؟', choices: ['باستحضار نية إعفاف النفس والإنفاق الحلال وأداء الأمانة طاعة لله', 'بتأخير الصلاة', 'بترك العمل', 'بالمنّ على الآخرين'], correct: 0, explanation: 'بهذه النية تصبح الساعات اليومية في ميزان الحسنات.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'من كنية أمير المؤمنين عمر بن الخطاب راوي الحديث الأول؟', choices: ['أبو حفص', 'أبو بكر', 'أبو هريرة', 'أبو عبد الله'], correct: 0, explanation: 'هو أبو حفص عمر بن الخطاب رضي الله عنه.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'tf', q: 'العبرة في قبول العمل عند الله بالكمية والكثرة لا بصلاح النية.', choices: ['خطأ', 'صح'], correct: 0, explanation: 'خطأ؛ رب عمل صغير تعظّمه النية، وعمل كبير تصغّره النية.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'ما معنى «فمن كانت هجرته إلى الله ورسوله»؟', choices: ['قصد بالهجرة وجه الله وطلب مرضاته ونصرة دينه', 'هاجر لطلب التجارة فقط', 'هاجر فرارًا من الوفاء بعهد', 'هاجر للسياحة'], correct: 0, explanation: 'فالثواب على قدر صدق التوجه إلى الله.' },
+      { topic: 'الحديث الأول: الأعمال بالنيات', type: 'tf', q: 'النية الصادقة قد ترفع العمل الدنيوي إلى مرتبة القربة والطاعة.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ لأن الميزان في قلب العبد ومقصده.' },
+
+      // Hadith 2: Gabriel's Hadith (23-50)
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'في أي كتاب رُوي حديث جبريل عليه السلام عن عمر بن الخطاب رضي الله عنه؟', choices: ['صحيح مسلم', 'سنن الدارمي فقط', 'مسند أبي يعلى فقط', 'لم يُرو في كتب الصحاح'], correct: 0, explanation: 'وهو الحديث الثاني في الأربعين النووية برواية مسلم.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'ما الصفات التي ذكرها عمر للرجل الذي جاء يسأل النبي ﷺ؟', choices: ['شديد بياض الثياب، شديد سواد الشعر، لا يُرى عليه أثر السفر ولا يعرفه أحد', 'عليه ثياب سفر مغبرة', 'معه جمل وحقيبة', 'يعرفه جميع الصحابة'], correct: 0, explanation: 'هذه الهيئة أثارت دهشة الصحابة وجعلتهم ينتبهون للحوار.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'كم عدد أركان الإسلام التي بيّنها النبي ﷺ في حديث جبريل؟', choices: ['خمسة أركان', 'ستة أركان', 'سبعة أركان', 'أربعة أركان'], correct: 0, explanation: 'الشهادتان، إقام الصلاة، إيتاء الزكاة، صوم رمضان، وحج البيت لمن استطاع إليه سبيلًا.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'tf', q: 'الاستطاعة شرط في وجوب حج البيت في ركن الإسلام الخامس.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ «وتحج البيت إن استطعت إليه سبيلًا».' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'كم عدد أركان الإيمان التي ذكرها النبي ﷺ في حديث جبريل؟', choices: ['ستة أركان', 'خمسة أركان', 'أربعة أركان', 'ثلاثة أركان'], correct: 0, explanation: 'بالله، وملائكته، وكتبه، ورسله، واليوم الآخر، والقدر خيره وشره.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'ما مراتب القدر الأربعة التي يتكامل بها الإيمان بالقدر؟', choices: ['العلم، الكتابة، المشيئة، الخلق', 'النظر، السمع، القول، الفعل', 'الصبر، الرضا، الخوف، الرجاء', 'الشكر، الذكر، الدعاء، التوكل'], correct: 0, explanation: 'مع وجوب الأخذ بالأسباب المشروعة وعدم الاحتجاج بالقدر على المعصية.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'tf', q: 'الإيمان بالقدر يعني ترك العمل والأسباب والاتكال على الكسل.', choices: ['خطأ', 'صح'], correct: 0, explanation: 'خطأ؛ بل الأخذ بالأسباب من قدر الله ومن تمام التوكل.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'ما تعريف «الإحسان» كما ورد في حديث جبريل عليه السلام؟', choices: ['أن تعبد الله كأنك تراه فإن لم تكن تراه فإنه يراك', 'أن تبني المساجد الكبيرة', 'أن تتصدق بكل مالك', 'أن تصوم الأيام كلها'], correct: 0, explanation: 'وهي أعلى مراتب الدين وتُسمى مقام المراقبة والمشاهدة.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'ماذا قال النبي ﷺ حين سأله جبريل: «فأخبرني عن الساعة»؟', choices: ['ما المسؤول عنها بأعلم من السائل', 'ستقوم بعد مائة عام', 'لا يعلمها إلا الملائكة', 'أعرف يومها ولن أخبرك'], correct: 0, explanation: 'العلم الدقيق بوقت الساعة مما استأثر الله به.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'أي من الآتي يُعد من أمارات الساعة المذكورة في حديث جبريل؟', choices: ['أن تلد الأمة ربتها', 'كثرة الأنهار فقط', 'قلة الأمطار شتاءً', 'بناء المدارس'], correct: 0, explanation: 'والأمارة الثانية: تطاول الحفاة العراة العالة رعاء الشاء في البنيان.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'tf', q: 'تطاول الحفاة العراة العالة رعاء الشاء في البنيان من أمارات الساعة الصغرى في الحديث.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ ويدل على تغير أحوال الناس واتساع الدنيا.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'ما الحكمة من سؤال جبريل للنبي ﷺ وهو يعلم الإجابات؟', choices: ['تعليم الصحابة والمسلمين دينهم بأسلوب الحوار والسؤال والجواب', 'اختبار حفظ الصحابة فقط', 'إظهار الجهل', 'تضييع الوقت'], correct: 0, explanation: 'لأن المعلومة التي تأتي بعد تشوّق وسؤال تثبت أكثر في النفس.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'tf', q: 'ختم النبي ﷺ حديث جبريل بقوله: «فإنه جبريل أتاكم يعلمكم دينكم».', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فدل ذلك على أن الدين يجمع الإسلام والإيمان والإحسان.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'لماذا وصف العلماء حديث جبريل بأنه «أم السنة»؟', choices: ['لأنه جمع أصول الدين الظاهرة والباطنة وأعلى مراتبه', 'لأنه أطول حديث في صحيح البخاري', 'لأنه يتحدث عن الفقه فقط', 'لأنه رُوي عن أكثر من مائة صحابي'], correct: 0, explanation: 'كما سُميت الفاتحة أم الكتاب لجمعها أصول القرآن.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'tf', q: 'قول جبريل للنبي ﷺ «صدقت» عجّب الصحابة لأنه سائل ويصدق المسؤول.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ قال عمر: فعجبنا له يسأله ويصدقه.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'إذا اجتمع الإسلام والإيمان في حديث واحد كما في حديث جبريل، فبماذا يُفسران؟', choices: ['الإسلام بالأعمال الظاهرة، والإيمان بالأعمال الباطنة العقدية', 'كلاهما بنفس المعنى تمامًا', 'الإسلام للنساء والإيمان للرجال', 'الإيمان للآخرة فقط'], correct: 0, explanation: 'القاعدة الشهيرة: إذا اجتمعا افترقا، وإذا افترقا اجتمعا.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'tf', q: 'مراقبة الله في السر والعلن ثمرة مباشرة لتحقيق مرتبتي النية والإحسان.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فيستقيم ظاهر الإنسان وباطنه معًا.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'كيف جلس جبريل عليه السلام أمام النبي ﷺ عند سؤاله؟', choices: ['أسند ركبتيه إلى ركبتيه ووضع كفيه على فخذيه', 'وقف بعيدًا عنه', 'جلس خلفه', 'استلقى على الأرض'], correct: 0, explanation: 'وهذا من أدب المتعلم مع المعلم والتواضع عند طلب العلم.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'tf', q: 'قال النبي ﷺ لعمر بن الخطاب: «أتدري من السائل؟» فقلت: الله ورسوله أعلم.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ وهو أدب نبوي رفيع في رد العلم لله ورسوله.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'ما معنى «العالة» في قوله: «العالة رعاء الشاء»؟', choices: ['الفقراء المحتاجون', 'الأغنياء', 'العلماء', 'المسافرون'], correct: 0, explanation: 'أي الفقراء الذين يرعون الغنم يتطاولون في البنيان.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'ما المقصود بمرتبة «المشاهدة» ومرتبة «المراقبة» في تعريف الإحسان؟', choices: ['المشاهدة: أن تعبد الله كأنك تراه، والمراقبة: فإن لم تكن تراه فإنه يراك', 'كلاهما يعني البكاء فقط', 'خاصة بالملائكة', 'متعلقة بالزكاة فقط'], correct: 0, explanation: 'مرتبة المشاهدة أعلى، ومن لم يصلها يعبد الله في مرتبة المراقبة.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'tf', q: 'الإيمان بالملائكة يتضمن تصديق وجودهم وأنهم عباد مكرمون لا يعصون الله ما أمرهم.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ ومن أعظمهم جبريل وميكائيل وإسرافيل.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'ما المراد بـ«اليوم الآخر» في أركان الإيمان؟', choices: ['يوم القيامة وما فيه من بعث وحساب وجزاء وجنة ونار', 'آخر يوم في رمضان', 'يوم الجمعة فقط', 'آخر يوم في السنة'], correct: 0, explanation: 'ويشمل الإيمان بعذاب القبر ونعيمه وأهوال البعث.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'tf', q: 'الإيمان بالكتب السماوية يشمل القرآن الكريم والتوراة والإنجيل والزبور وصحف إبراهيم وموسى.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ والقرآن مهيمن عليها وناسخ لما قبلها.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'ماذا يُشترط في نطق الشهادتين لدخول الإسلام؟', choices: ['الإقرار بالقلب والنطق باللسان مع العلم واليقين والقبول', 'النطق بلا فهم', 'كتابتها فقط', 'السكوت عند السؤال'], correct: 0, explanation: 'فهما مفتاح الإسلام وأساسه.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'tf', q: 'قول عمر: «فلبثت مليًّا» أي بقي زمنًا طويلًا (قيل ثلاثًا) قبل أن يخبره النبي ﷺ بأن السائل هو جبريل.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ مما يدل على حرص النبي ﷺ على تثبيت الأثر في نفس عمر.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'أي من الآتي ليس من أركان الإيمان الستة؟', choices: ['الصوم', 'الإيمان بالرسل', 'الإيمان بالكتب', 'الإيمان بالقدر'], correct: 0, explanation: 'الصوم من أركان الإسلام الخمسة وليس من أركان الإيمان الستة.' },
+      { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'tf', q: 'الحديث الأول يضبط باطن الأعمال (النية)، والحديث الثاني يضبط أركان الدين كلها ظاهرًا وباطنًا.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ لذلك يُعدان حجر الأساس في الأربعين النووية.' }
+    ];
+
+    const state = {
+      answers: {},
+      singleMode: false,
+      currentIndex: 0,
+      showOnlyUnanswered: false,
+      lastResult: null,
+      reviewFilter: 'all'
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function renderQuestions() {
+      const form = $('questionsForm');
+      form.innerHTML = QUESTIONS.map((item, i) => {
+        const isTf = item.type === 'tf';
+        return `
+          <div id="qcard_${i}" class="question-card bg-white rounded-2xl border border-stone-200 p-5 sm:p-6 shadow-sm space-y-3.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="text-sm sm:text-base font-extrabold text-[#134e4a] leading-relaxed flex-1">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#fef3c7] text-[#92400e] text-xs font-extrabold ml-2">${i + 1}</span>
+                ${item.q}
+                <span class="text-rose-600 mr-1">*</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#faf8f2] border border-stone-200 text-[#92400e] text-[11px] font-bold">${item.topic}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-slate-600 text-[11px] font-bold">${isTf ? 'صح / خطأ' : 'اختيار من متعدد'}</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 ${isTf ? 'sm:grid-cols-2' : ''} gap-2.5">
+              ${item.choices.map((ch, cIdx) => {
+                const inputId = `q_${i}_c_${cIdx}`;
+                return `
+                  <div class="relative">
+                    <input type="radio" id="${inputId}" name="q_${i}" value="${cIdx}" class="option-radio sr-only" />
+                    <label for="${inputId}" class="option-label flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 hover:border-[#0f766e] cursor-pointer text-sm transition">
+                      <span class="option-dot w-4 h-4 rounded-full border-2 border-stone-400 shrink-0"></span>
+                      <span>${ch}</span>
+                    </label>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      form.querySelectorAll('input[type="radio"]').forEach(r => {
+        r.addEventListener('change', (e) => {
+          const idx = Number(e.target.name.replace('q_', ''));
+          state.answers[idx] = Number(e.target.value);
+          updateProgress();
+          applyDisplayMode();
+        });
+      });
+    }
+
+    function updateProgress() {
+      const total = QUESTIONS.length;
+      const done = Object.keys(state.answers).length;
+      $('progressText').textContent = `تمت الإجابة على ${done} من ${total}`;
+      $('progressBar').style.width = `${Math.round((done / total) * 100)}%`;
+    }
+
+    function applyDisplayMode() {
+      const cards = $('questionsForm').querySelectorAll('.question-card');
+      const total = QUESTIONS.length;
+      cards.forEach((card, i) => {
+        const unanswered = state.answers[i] === undefined;
+        let show = true;
+        if (state.singleMode) show = (i === state.currentIndex);
+        else if (state.showOnlyUnanswered) show = unanswered;
+        card.classList.toggle('hidden', !show);
+      });
+
+      $('singleNavBar').classList.toggle('hidden', !state.singleMode);
+      if (state.singleMode) {
+        $('singleQCounter').textContent = `السؤال ${state.currentIndex + 1} من ${total}`;
+        $('btnPrevQ').disabled = state.currentIndex === 0;
+        $('btnNextQ').disabled = state.currentIndex === total - 1;
+        $('btnPrevQ').classList.toggle('opacity-40', state.currentIndex === 0);
+        $('btnNextQ').classList.toggle('opacity-40', state.currentIndex === total - 1);
+      }
+    }
+
+    function jumpUnanswered() {
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        if (state.answers[i] === undefined) {
+          if (state.singleMode) {
+            state.currentIndex = i;
+            applyDisplayMode();
+          }
+          const card = $(`qcard_${i}`);
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.add('ring-2', 'ring-amber-400');
+          setTimeout(() => card.classList.remove('ring-2', 'ring-amber-400'), 1800);
+          return;
+        }
+      }
+      showToast('أحسنتِ! جميع الأسئلة مجاب عنها.');
+    }
+
+    function submitExam() {
+      const name = $('studentName').value.trim();
+      const group = $('studentGroup').value.trim() || 'أكاديمية الوسام — مجموعة الحديث';
+      if (!name) {
+        showToast('يرجى إدخال اسم الطالبة قبل تسليم الاختبار.');
+        $('studentName').focus();
+        $('studentName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const missing = QUESTIONS.findIndex((_, i) => state.answers[i] === undefined);
+      if (missing !== -1) {
+        showToast(`يرجى الإجابة عن السؤال رقم ${missing + 1} قبل التسليم.`);
+        jumpUnanswered();
+        return;
+      }
+
+      let score = 0;
+      const topics = {};
+      const details = QUESTIONS.map((item, i) => {
+        const picked = state.answers[i];
+        const isCorrect = picked === item.correct;
+        if (isCorrect) score++;
+        if (!topics[item.topic]) topics[item.topic] = { correct: 0, total: 0 };
+        topics[item.topic].total++;
+        if (isCorrect) topics[item.topic].correct++;
+
+        return {
+          index: i + 1,
+          topic: item.topic,
+          type: item.type,
+          q: item.q,
+          userText: item.choices[picked],
+          correctText: item.choices[item.correct],
+          isCorrect,
+          explanation: item.explanation
+        };
+      });
+
+      const total = QUESTIONS.length;
+      const percent = Math.round((score / total) * 100);
+      const result = {
+        studentName: name,
+        studentGroup: group,
+        date: new Date().toLocaleString('ar-EG'),
+        score,
+        total,
+        percent,
+        topics,
+        details
+      };
+
+      state.lastResult = result;
+      renderResults(result);
+    }
+
+    function renderResults(res) {
+      $('resScore').textContent = `${res.score}/${res.total}`;
+      $('resPercent').textContent = `${res.percent}%`;
+      $('resCorrect').textContent = res.score;
+      $('resWrong').textContent = res.total - res.score;
+      $('resStudentName').textContent = res.studentName;
+      $('resStudentGroup').textContent = res.studentGroup;
+      $('resDate').textContent = res.date;
+
+      const badge = $('resBadge');
+      const fb = $('resFeedback');
+      if (res.percent >= 90) {
+        badge.className = 'px-4 py-2 rounded-2xl text-sm font-extrabold bg-emerald-100 text-emerald-900';
+        badge.textContent = 'ممتازة ومتقنة ✦';
+        fb.textContent = 'ما شاء الله لا قوة إلا بالله! إتقان رائع لأصول الحديث النبوي، نفع الله بكِ وزادكِ علمًا وإخلاصًا.';
+      } else if (res.percent >= 75) {
+        badge.className = 'px-4 py-2 rounded-2xl text-sm font-extrabold bg-teal-100 text-teal-900';
+        badge.textContent = 'جيد جدًا';
+        fb.textContent = 'أحسنتِ بارك الله فيكِ! راجعي النقاط القليلة في المراجعة التفصيلية لتكتمل الفائدة.';
+      } else if (res.percent >= 60) {
+        badge.className = 'px-4 py-2 rounded-2xl text-sm font-extrabold bg-amber-100 text-amber-900';
+        badge.textContent = 'ناجحة — تحتاج مراجعة';
+        fb.textContent = 'سعي طيب، يُنصح بقراءة الشروح المرفقة بالأسفل وإعادة المحاولة لتثبيت الأحكام.';
+      } else {
+        badge.className = 'px-4 py-2 rounded-2xl text-sm font-extrabold bg-rose-100 text-rose-900';
+        badge.textContent = 'تحتاج إعادة مذاكرة';
+        fb.textContent = 'لا بأس أبدًا، راجعي شرح الحديث الأول والثاني ثم أعيدي الاختبار بثقة.';
+      }
+
+      $('topicBreakdown').innerHTML = Object.entries(res.topics).map(([tName, stat]) => {
+        const pct = Math.round((stat.correct / stat.total) * 100);
+        return `
+          <div class="p-4 rounded-2xl bg-[#faf8f2] border border-stone-200 space-y-1.5">
+            <div class="text-xs font-extrabold text-[#134e4a]">${tName}</div>
+            <div class="text-lg font-extrabold text-[#0f766e]">${stat.correct} / ${stat.total} <span class="text-xs text-slate-500">(${pct}%)</span></div>
+            <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+              <div class="h-full bg-[#0f766e]" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      state.reviewFilter = 'all';
+      renderReview();
+      $('examSection').classList.add('hidden');
+      $('resultSection').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderReview() {
+      const res = state.lastResult;
+      if (!res) return;
+
+      document.querySelectorAll('.rev-filter').forEach(btn => {
+        const active = btn.dataset.filter === state.reviewFilter;
+        btn.className = active
+          ? 'rev-filter px-4 py-2 rounded-xl bg-[#134e4a] text-white text-sm font-bold'
+          : 'rev-filter px-4 py-2 rounded-xl bg-white border border-stone-300 text-slate-700 text-sm font-bold';
+      });
+
+      const list = res.details.filter(d => {
+        if (state.reviewFilter === 'wrong') return !d.isCorrect;
+        if (state.reviewFilter === 'correct') return d.isCorrect;
+        return true;
+      });
+
+      $('reviewContainer').innerHTML = list.length
+        ? list.map(d => `
+          <div class="bg-white rounded-2xl border ${d.isCorrect ? 'border-emerald-200' : 'border-rose-200'} p-5 space-y-2 print-flat">
+            <div class="flex items-start justify-between gap-3">
+              <h4 class="font-extrabold text-[#134e4a] text-sm sm:text-base">${d.index}. ${d.q}</h4>
+              <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-extrabold ${d.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                ${d.isCorrect ? 'صحيح' : 'خطأ'}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm"><strong>إجابتكِ:</strong> <span class="${d.isCorrect ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold'}">${d.userText}</span></p>
+            ${!d.isCorrect ? `<p class="text-xs sm:text-sm"><strong>الإجابة الصحيحة:</strong> <span class="text-emerald-800 font-bold">${d.correctText}</span></p>` : ''}
+            <p class="text-xs sm:text-sm text-slate-700 bg-[#faf8f2] p-3 rounded-xl border border-stone-200"><strong>الشرح:</strong> ${d.explanation}</p>
+          </div>
+        `).join('')
+        : `<div class="bg-white rounded-2xl border border-stone-200 p-6 text-center text-sm font-bold text-slate-500">لا توجد أسئلة مطابقة لهذا الفلتر.</div>`;
+    }
+
+    function downloadCsv(filename, rows) {
+      const csv = '\uFEFF' + rows.map(row =>
+        row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
+      ).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportBankCsv() {
+      const rows = [['اليوم', 'المحور', 'رقم السؤال', 'النوع', 'السؤال', 'الاختيارات', 'الإجابة الصحيحة', 'الشرح']];
+      QUESTIONS.forEach((item, idx) => {
+        rows.push([
+          'يوم الثلاثاء',
+          item.topic,
+          idx + 1,
+          item.type === 'tf' ? 'صح / خطأ' : 'اختيار من متعدد',
+          item.q,
+          item.choices.join(' | '),
+          item.choices[item.correct],
+          item.explanation
+        ]);
+      });
+      downloadCsv('exam_forty_hadiths_bank.csv', rows);
+      showToast('تم تصدير بنك الأسئلة (50 سؤالًا) بصيغة CSV.');
+    }
+
+    function exportResultCsv() {
+      const r = state.lastResult;
+      if (!r) return;
+      const rows = [
+        ['اسم الطالبة', 'المجموعة', 'الاختبار', 'الدرجة', 'النسبة', 'رقم السؤال', 'المحور', 'السؤال', 'إجابة الطالبة', 'الإجابة الصحيحة', 'الحالة'],
+        ...r.details.map(d => [
+          r.studentName, r.studentGroup, 'الأربعون النووية (الحديث الأول والثاني)', `${r.score}/${r.total}`, `${r.percent}%`,
+          d.index, d.topic, d.q, d.userText, d.correctText, d.isCorrect ? 'صحيح' : 'خطأ'
+        ])
+      ];
+      downloadCsv('exam_forty_hadiths_result.csv', rows);
+      showToast('تم تصدير النتيجة بصيغة CSV.');
+    }
+
+    function copySummary() {
+      const r = state.lastResult;
+      if (!r) return;
+      const topicLines = Object.entries(r.topics).map(([k, v]) => `- ${k}: ${v.correct}/${v.total}`);
+      const text = [
+        '✦ نتيجة اختبار الأربعون النووية (يوم الثلاثاء) — أكاديمية الوسام',
+        'المعلمة أم آدم | @WessamEmara',
+        `الطالبة: ${r.studentName} (${r.studentGroup})`,
+        `الدرجة: ${r.score} / ${r.total} (${r.percent}%)`,
+        ...topicLines,
+        `التاريخ: ${r.date}`
+      ].join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ ملخص النتيجة لتيليجرام / واتساب.');
+      } catch (e) {
+        showToast('تعذر النسخ التلقائي.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Bind events
+    renderQuestions();
+    updateProgress();
+
+    $('btnExportBankHeader').addEventListener('click', exportBankCsv);
+    $('btnExportBankResult').addEventListener('click', exportBankCsv);
+    $('btnExportResultCsv').addEventListener('click', exportResultCsv);
+    $('btnCopySummary').addEventListener('click', copySummary);
+    $('btnPrintPdf').addEventListener('click', () => window.print());
+    $('btnJumpTop').addEventListener('click', () => {
+      $('resultSection').classList.add('hidden');
+      $('examSection').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    $('btnJumpUnanswered').addEventListener('click', jumpUnanswered);
+    $('btnToggleMode').addEventListener('click', () => {
+      state.singleMode = !state.singleMode;
+      state.showOnlyUnanswered = false;
+      $('btnToggleMode').textContent = state.singleMode ? 'عرض كل الأسئلة' : 'وضع سؤال بسؤال';
+      $('btnFilterUnanswered').textContent = 'غير المجاب عنها فقط';
+      applyDisplayMode();
+    });
+
+    $('btnFilterUnanswered').addEventListener('click', () => {
+      state.singleMode = false;
+      $('btnToggleMode').textContent = 'وضع سؤال بسؤال';
+      state.showOnlyUnanswered = !state.showOnlyUnanswered;
+      $('btnFilterUnanswered').textContent = state.showOnlyUnanswered ? 'عرض كل الأسئلة' : 'غير المجاب عنها فقط';
+      applyDisplayMode();
+    });
+
+    $('btnPrevQ').addEventListener('click', () => {
+      if (state.currentIndex > 0) { state.currentIndex--; applyDisplayMode(); }
+    });
+    $('btnNextQ').addEventListener('click', () => {
+      if (state.currentIndex < QUESTIONS.length - 1) { state.currentIndex++; applyDisplayMode(); }
+    });
+
+    $('btnClearAnswers').addEventListener('click', () => {
+      state.answers = {};
+      $('questionsForm').querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+      updateProgress();
+      showToast('تم مسح الإجابات.');
+    });
+
+    $('btnSubmitExam').addEventListener('click', submitExam);
+
+    $('btnRetake').addEventListener('click', () => {
+      state.answers = {};
+      state.currentIndex = 0;
+      $('questionsForm').querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+      updateProgress();
+      applyDisplayMode();
+      $('resultSection').classList.add('hidden');
+      $('examSection').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.querySelectorAll('.rev-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.reviewFilter = btn.dataset.filter;
+        renderReview();
+      });
+    });
+  </script>
+</body>
+</html>
