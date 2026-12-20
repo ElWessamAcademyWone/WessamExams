@@ -280,11 +280,20 @@
 
   <script>
     const EXAM_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzNSZPonnkL_GOKi06GiDR7BpABOlm8vQSi2vYUiIZ_gUyXdSINx4qscSeh-DxvtseE-w/exec';
+    const EXAM_META = {
+      courseId: '9',
+      examId: '2',
+      topicId: '151',
+      examTitle: 'اختبار 1 الفاتحه، الناس،الفلق،الاخلاص،المسد،الكافرون، النصر',
+      passMark: 60
+    };
     const urlParams = new URLSearchParams(window.location.search);
 
-    // 50 comprehensive non-overlapping questions across the 7 surahs
+    function cleanSingleLine(val) {
+      return String(val ?? '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
     const QUESTIONS = [
-      // Al-Fatihah (1-9)
       { surah: 'الفاتحة', type: 'mcq', q: 'لماذا تُسمى سورة الفاتحة «أم الكتاب» و«السبع المثاني»؟', choices: ['لأنها تجمع مقاصد القرآن وتُثنى وتُكرر في كل ركعة', 'لأنها أطول سور القرآن', 'لأنها مدنية كلها', 'لأنها تتحدث عن الحج فقط'], correct: 0, explanation: 'تشمل التوحيد والعبادة والدعاء، وهي سبع آيات تُكرر في الصلاة.' },
       { surah: 'الفاتحة', type: 'tf', q: 'كلمة «الحمد» في «الحمد لله رب العالمين» تشمل الثناء على الله مع المحبة والتعظيم.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ والحمد أعم وأكمل من مجرد المدح.' },
       { surah: 'الفاتحة', type: 'mcq', q: 'ما معنى «مالك يوم الدين» في سورة الفاتحة؟', choices: ['مالك يوم الجزاء والحساب (يوم القيامة)', 'مالك أيام الأسبوع', 'مالك الأرض وحدها', 'مالك السفن والبحار'], correct: 0, explanation: 'الدين هنا بمعنى الجزاء والحساب.' },
@@ -294,16 +303,12 @@
       { surah: 'الفاتحة', type: 'tf', q: 'استشعار العبد لـ«إياك نعبد وإياك نستعين» يعالجه من داء الرياء والعجب بالنفس.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ لأن العبادة لله وحده والاستعانة به وحده.' },
       { surah: 'الفاتحة', type: 'mcq', q: 'ما حكم قراءة سورة الفاتحة في الصلاة؟', choices: ['ركن من أركان الصلاة لا تصح إلا بها للقادر عليها', 'سنة مهجورة', 'مستحبة في صلاة الجمعة فقط', 'تُقرأ في الركعة الأخيرة فقط'], correct: 0, explanation: 'لحديث: «لا صلاة لمن لم يقرأ بفاتحة الكتاب».' },
       { surah: 'الفاتحة', type: 'tf', q: 'تعلمنا سورة الفاتحة أن الدعاء الأعظم هو سؤال الله الهداية إلى الصراط المستقيم.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ «اهدنا الصراط المستقيم».' },
-
-      // Al-Ikhlas (10-15)
       { surah: 'الإخلاص', type: 'tf', q: 'تعدل سورة الإخلاص ثلث القرآن الكريم في الفضل والموضوع لأنها خالصة في التوحيد.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ ثبت ذلك في الحديث الصحيح.' },
       { surah: 'الإخلاص', type: 'mcq', q: 'ما معنى اسم الله تعالى «الصمد» في سورة الإخلاص؟', choices: ['المقصود في الحوائج، الكامل في سيادته الذي لا يحتاج لأحد', 'القريب من الناس فقط', 'الذي لا يرى الأشياء', 'الموجود في السماء الأولى فقط'], correct: 0, explanation: 'تصمد إليه الخلائق كلها في حاجاتها وهو الغني عنها.' },
       { surah: 'الإخلاص', type: 'tf', q: 'قوله تعالى: «لم يلد ولم يولد ولم يكن له كفوًا أحد» ينفي عن الله الولادة والوالدية والمكافئ.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فهو سبحانه أحد فرد لا شبيه له.' },
       { surah: 'الإخلاص', type: 'mcq', q: 'ما سبب نزول سورة الإخلاص؟', choices: ['أن المشركين سألوا النبي ﷺ: انسب لنا ربك، فأنزلها الله', 'سؤال عن موعد الزكاة', 'سؤال عن الصيام', 'حادثة بناء الكعبة'], correct: 0, explanation: 'فبيّنت السورة صفة الله وأحديته وتنزهه عن النقص.' },
       { surah: 'الإخلاص', type: 'mcq', q: 'ما معنى «كفوًا» في «ولم يكن له كفوًا أحد»؟', choices: ['نظيرًا أو مثيلًا أو مساويًا', 'جارًا', 'قريبًا', 'معلمًا'], correct: 0, explanation: 'ليس كمثله شيء وهو السميع البصير.' },
       { surah: 'الإخلاص', type: 'tf', q: 'تُسمى سورة الإخلاص بذلك لأنها أخلصت الكلام في صفة الله تعالى ونفت كل شبيه أو شريك.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فهي ميزان التوحيد الخالص.' },
-
-      // Al-Falaq (16-22)
       { surah: 'الفلق', type: 'tf', q: 'تُسمى سورتا الفلق والناس بـ«المعوذتين» ويُستحب قراءتهما في أذكار الصباح والمساء وعند النوم.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ وهما من أعظم أسباب الحفظ والتحصين.' },
       { surah: 'الفلق', type: 'mcq', q: 'ما معنى «الفلق» في سورة الفلق؟', choices: ['الصبح أو كل ما يُفلق ويخرج منه النور والنبات', 'البحر العميق', 'الجبل العالي', 'القمر المكتمل'], correct: 0, explanation: 'المشهور أنه الصبح؛ لأن من فلق الظلمة قادر على دفع كل شر.' },
       { surah: 'الفلق', type: 'mcq', q: 'ما المراد بـ«غاسق إذا وقب» في سورة الفلق؟', choices: ['الليل إذا أظلم واشتد دخوله، وما ينتشر فيه من شرور', 'النهار إذا أشرق', 'المطر الخفيف', 'السحاب الأبيض'], correct: 0, explanation: 'الليل وقت سكون البشر وانتشار الهوام والآفات.' },
@@ -311,16 +316,12 @@
       { surah: 'الفلق', type: 'mcq', q: 'لماذا أمر الله بالاستعاذة من «حاسد إذا حسد»؟', choices: ['لأن الحسد قد يسبب أذى للمحسود بتمني زوال نعمته وسعيه في ضرره', 'لأن الحسد واجب أحيانًا', 'لأن الحسد لا يضر نفسه', 'لأن الحسد خاص بالأطفال'], correct: 0, explanation: 'وتقييد «إذا حسد» لبيان تحقق الشر عند إظهاره أو العمل به.' },
       { surah: 'الفلق', type: 'tf', q: 'تُعلّمنا سورة الفلق الاستعاذة من الشرور الخارجية العامة كالسحر والحسد وشر الليل.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ بينما تركز سورة الناس على الشر الداخلي وهو الوسواس.' },
       { surah: 'الفلق', type: 'mcq', q: 'ما معنى «من شر ما خلق» في سورة الفلق؟', choices: ['من شر كل مخلوق فيه شر من إنس وجن ودواب وهواء', 'من شر الشمس وحدها', 'من شر الطعام', 'من شر النوم'], correct: 0, explanation: 'استعاذة شاملة جامعة لكل أنواع الشر.' },
-
-      // An-Nas (23-28)
       { surah: 'الناس', type: 'mcq', q: 'ما الصفات الثلاث المتدرجة لله في مستهل سورة الناس؟', choices: ['رب الناس، ملك الناس، إله الناس', 'الخالق، الرازق، المحيي', 'السميع، البصير، العليم', 'الأول، الآخر، الظاهر'], correct: 0, explanation: 'تدرج يجمع الربوبية والملك والألوهية في مقام الاستعاذة من الوسواس.' },
       { surah: 'الناس', type: 'mcq', q: 'ما معنى «الوسواس الخناس» في سورة الناس؟', choices: ['الشيطان الذي يوسوس ثم ينقبض ويتأخر عند ذكر الله', 'الصديق الصالح', 'الريح الباردة', 'الصوت المرتفع'], correct: 0, explanation: 'يخنس إذا ذُكر الله ويعود إذا غفل العبد.' },
       { surah: 'الناس', type: 'tf', q: 'توضح آخر آية في سورة الناس أن الوسوسة قد تأتي من شياطين الجن أو شياطين الإنس.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ «من الجنة والناس».' },
       { surah: 'الناس', type: 'mcq', q: 'ما أعظم علاج عملي لدفع وسوسة «الوسواس الخناس»؟', choices: ['كثرة ذكر الله والاستعاذة به وقراءة القرآن', 'الانشغال بالغناء', 'الاستماع للوسوسة ومناقشتها', 'الغضب الدائم'], correct: 0, explanation: 'لأن الشيطان يخنس ويضعف عند ذكر الله تعالى.' },
       { surah: 'الناس', type: 'tf', q: 'في سورة الناس استعاذ العبد بثلاث صفات لله من شر واحد (الوسواس)، لعظم خطره على القلب.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ بينما في الفلق استعاذ بصفة واحدة من شرور متعددة.' },
       { surah: 'الناس', type: 'mcq', q: 'ما معنى «يوسوس في صدور الناس»؟', choices: ['يلقي الخواطر الفاسدة والشبهات والشهوات في القلوب خفية', 'يجهر بالكلام في الأسواق', 'يقرأ القرآن', 'يمنع الصدقة'], correct: 0, explanation: 'والصدر موضع الخواطر والوساوس.' },
-
-      // Al-Masad (29-35)
       { surah: 'المسد', type: 'mcq', q: 'فيمن نزلت سورة المسد؟', choices: ['أبي لهب وامرأته أم جميل', 'أبي جهل وابنه', 'أمية بن خلف', 'أبي سفيان'], correct: 0, explanation: 'نزلت ردًا على أبي لهب حين قال: تبًا لك سائر اليوم ألهذا جمعتنا؟' },
       { surah: 'المسد', type: 'mcq', q: 'لماذا كُنّي عبد العزى عم النبي ﷺ بـ«أبي لهب»؟', choices: ['لإشراق وجهه واحمراره، ولإشارة مصيره إلى النار ذات اللهب', 'لأنه كان يبيع الحطب', 'لأنه عاش في الصحراء', 'لأنه كان حدادًا'], correct: 0, explanation: 'كان مشرق الوجه ثم صار اسمه متوافقًا مع مصيره في نار ذات لهب.' },
       { surah: 'المسد', type: 'tf', q: 'قوله تعالى: «ما أغنى عنه ماله وما كسب» يدل على أن المال والجاه لا يدفعان عذاب الله.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ ومن «كسب» يدخل فيه ولده ومنافعه الدنيوية.' },
@@ -328,8 +329,6 @@
       { surah: 'المسد', type: 'mcq', q: 'ما معنى «تبت يدا أبي لهب وتب»؟', choices: ['خسرت وهلكت يداه وخسر هو بنفسه', 'نجحت تجارته', 'طال عمره', 'كثر ماله'], correct: 0, explanation: 'التباب هو الخسران والهلاك.' },
       { surah: 'المسد', type: 'tf', q: 'سورة المسد تُعدّ من معجزات القرآن الغيبية لأنها أخبرت أن أبا لهب سيموت على الكفر وقد كان.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فلم يُسلم حتى مات ولو كان متظاهرًا ليهدم حجة القرآن.' },
       { surah: 'المسد', type: 'mcq', q: 'ما معنى «سيصلى نارًا ذات لهب»؟', choices: ['سيدخل نارًا مشتعلة شديدة التلهب يعذب بها', 'سيحضر وليمة', 'سيسافر للشتاء', 'سيجد ماءً باردًا'], correct: 0, explanation: 'جزاءً وفاقًا على عداوته للنبي ﷺ ودينه.' },
-
-      // Al-Kafirun (36-42)
       { surah: 'الكافرون', type: 'mcq', q: 'ما المقصد العقدي الرئيس لسورة الكافرون؟', choices: ['البراءة التامة من الشرك وعدم التنازل في العقيدة', 'الاندماج الديني مع الكفار', 'تأجيل الدعوة', 'تفضيل المال على الدين'], correct: 0, explanation: 'قُطعت بها أطماع قريش في المساومة على التوحيد.' },
       { surah: 'الكافرون', type: 'tf', q: 'تكرار النفي في سورة الكافرون يفيد البراءة من عبادة الأصنام في الحال والاستقبال.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ «لكم دينكم ولي دين» مفاصلة واضحة في العقيدة.' },
       { surah: 'الكافرون', type: 'mcq', q: 'ما سبب نزول سورة الكافرون؟', choices: ['أن قريشًا عرضت على النبي ﷺ أن يعبدوا إلهه سنة ويعبد آلهتهم سنة', 'هجرة الصحابة للمدينة', 'معركة بدر', 'وفاة أبو طالب'], correct: 0, explanation: 'فأمر الله رسوله برفض أي مساومة في التوحيد.' },
@@ -337,8 +336,6 @@
       { surah: 'الكافرون', type: 'mcq', q: 'ما السورة التي يُستحب قراءتها مع الإخلاص في سنتي الفجر والمغرب؟', choices: ['سورة الكافرون', 'سورة البقرة', 'سورة الكهف', 'سورة يس'], correct: 0, explanation: 'لما فيها من افتتاح اليوم وختامه بالتوحيد والبراءة من الشرك.' },
       { surah: 'الكافرون', type: 'mcq', q: 'ما دلالة «ولا أنا عابد ما عبدتم»؟', choices: ['النفي القاطع لوقوع الشرك من النبي ﷺ في الماضي والحاضر', 'الشك في العبادة', 'الرضا بالمعبودات الباطلة', 'ترك الصلاة'], correct: 0, explanation: 'تأكيد على الثبات على التوحيد الخالص.' },
       { surah: 'الكافرون', type: 'tf', q: 'تجمع سورة الكافرون بين البراءة من الشرك في القول والعمل والنية.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فهي سورة الإخلاص في العبادة والعمل.' },
-
-      // An-Nasr (43-50)
       { surah: 'النصر', type: 'mcq', q: 'ما الحدث العظيم المقصود بـ«نصر الله والفتح» في سورة النصر؟', choices: ['فتح مكة ودخول الناس في دين الله أفواجًا', 'هجرة الحبشة', 'غزوة أحد', 'صلح الحديبية فقط'], correct: 0, explanation: 'حيث تحولت العرب من العناد إلى الدخول الجماعي في الإسلام.' },
       { surah: 'النصر', type: 'mcq', q: 'بماذا أمرت سورة النصر النبي ﷺ والمسلمين عند تحقق النصر؟', choices: ['بالتسبيح بحمد الله والاستغفار', 'بالتفاخر والانتقام', 'بترك العبادة', 'بجمع الغنائم فقط'], correct: 0, explanation: '«فسبح بحمد ربك واستغفره إنه كان توابًا».' },
       { surah: 'النصر', type: 'tf', q: 'فهم ابن عباس رضي الله عنه من سورة النصر أنها إشعار بقرب أجل النبي ﷺ.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ وأقرّ عمر بن الخطاب رضي الله عنه ذلك الفهم.' },
@@ -370,14 +367,19 @@
       showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
+    function getSubmissionLockKey(name) {
+      const uid = cleanSingleLine(urlParams.get('uid') || '');
+      const normName = cleanSingleLine(name).toLowerCase();
+      return `wisam_sent_${EXAM_META.examId}_${uid || normName}`;
+    }
+
     function applyUrlPrefill() {
-      const paramName = (urlParams.get('name') || '').trim();
+      const paramName = cleanSingleLine(urlParams.get('name') || '');
       if (paramName && !$('studentName').value.trim()) {
         $('studentName').value = paramName;
       }
-      const paramCourse = (urlParams.get('courseId') || '').trim();
-      if (paramCourse && !$('studentGroup').value.trim()) {
-        $('studentGroup').value = `حلقة رقم ${paramCourse}`;
+      if (!$('studentGroup').value.trim()) {
+        $('studentGroup').value = `أكاديمية الوسام — مجموعة الثلاثاء (حلقة ${EXAM_META.courseId})`;
       }
     }
 
@@ -393,7 +395,12 @@
     async function sendResultToBot(res, forceRetry) {
       if (!res) return;
       if (state.webhookSending) return;
-      if (state.webhookSent && !forceRetry) return;
+
+      const lockKey = getSubmissionLockKey(res.studentName);
+      if (!forceRetry && (state.webhookSent || localStorage.getItem(lockKey) === '1')) {
+        setWebhookStatus('ℹ️ تم إرسال هذه النتيجة مسبقًا للبوت (لمنع التكرار).', false);
+        return;
+      }
 
       if (!EXAM_WEBHOOK_URL || EXAM_WEBHOOK_URL.includes('ضع_رابط')) {
         setWebhookStatus('لم يتم ضبط رابط إرسال النتيجة للبوت بعد.', true);
@@ -404,23 +411,26 @@
       setWebhookStatus('⏳ جارٍ إرسال النتيجة إلى بوت أكاديمية الوسام وتسجيلها في الشيت...', false);
 
       const breakdown = Object.entries(res.surahs)
-        .map(([k, v]) => `سورة ${k}: ${v.correct}/${v.total}`)
+        .map(([k, v]) => `سورة ${cleanSingleLine(k)}: ${v.correct}/${v.total}`)
         .join(' | ');
 
+      const uid = cleanSingleLine(urlParams.get('uid') || '');
       const payload = {
-        uid: (urlParams.get('uid') || '').trim(),
-        telegramId: (urlParams.get('uid') || '').trim(),
-        studentName: res.studentName,
-        courseId: (urlParams.get('courseId') || '').trim(),
-        examId: (urlParams.get('examId') || 'quran_reflection_tuesday').trim(),
-        examTitle: (urlParams.get('examTitle') || 'اختبار تدبر القرآن الكريم').trim(),
+        uid,
+        telegramId: uid,
+        studentName: cleanSingleLine(res.studentName),
+        courseId: EXAM_META.courseId,
+        examId: EXAM_META.examId,
+        topicId: EXAM_META.topicId,
+        examTitle: cleanSingleLine(urlParams.get('examTitle') || EXAM_META.examTitle),
         score: res.score,
         total: res.total,
         percent: res.percent,
-        passMark: 60,
-        status: res.percent >= 60 ? 'ناجحة ✅' : 'تحتاج إعادة ❌',
+        passMark: EXAM_META.passMark,
+        status: res.percent >= EXAM_META.passMark ? 'ناجحة ✅' : 'تحتاج إعادة ❌',
         breakdown,
-        studentNote: res.studentGroup
+        studentNote: cleanSingleLine(res.studentGroup),
+        allowRetake: Boolean(forceRetry)
       };
 
       try {
@@ -431,6 +441,7 @@
           body: JSON.stringify(payload)
         });
         state.webhookSent = true;
+        try { localStorage.setItem(lockKey, '1'); } catch (_) {}
         setWebhookStatus('✅ تم إرسال نتيجتكِ إلى بوت أكاديمية الوسام وتسجيلها في الشيت بنجاح.', false);
         showToast('تم إرسال النتيجة للبوت بنجاح.');
       } catch (err) {
@@ -532,8 +543,8 @@
     }
 
     function submitExam() {
-      const name = $('studentName').value.trim();
-      const group = $('studentGroup').value.trim() || 'أكاديمية الوسام — مجموعة الثلاثاء';
+      const name = cleanSingleLine($('studentName').value);
+      const group = cleanSingleLine($('studentGroup').value) || `أكاديمية الوسام — مجموعة الثلاثاء (حلقة ${EXAM_META.courseId})`;
       if (!name) {
         showToast('يرجى إدخال اسم الطالبة قبل تسليم الاختبار.');
         $('studentName').focus();
@@ -711,7 +722,7 @@
       const rows = [
         ['اسم الطالبة', 'المجموعة', 'الاختبار', 'الدرجة', 'النسبة', 'رقم السؤال', 'السورة', 'السؤال', 'إجابة الطالبة', 'الإجابة الصحيحة', 'الحالة'],
         ...r.details.map(d => [
-          r.studentName, r.studentGroup, 'تدبر القرآن الكريم', `${r.score}/${r.total}`, `${r.percent}%`,
+          r.studentName, r.studentGroup, EXAM_META.examTitle, `${r.score}/${r.total}`, `${r.percent}%`,
           d.index, d.surah, d.q, d.userText, d.correctText, d.isCorrect ? 'صحيح' : 'خطأ'
         ])
       ];
