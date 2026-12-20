@@ -281,11 +281,20 @@
 
   <script>
     const EXAM_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzNSZPonnkL_GOKi06GiDR7BpABOlm8vQSi2vYUiIZ_gUyXdSINx4qscSeh-DxvtseE-w/exec';
+    const EXAM_META = {
+      courseId: '11',
+      examId: '3',
+      topicId: '153',
+      examTitle: 'اختبار 1 قصة سيدنا آدم ونوح وهود عليهم السلام',
+      passMark: 60
+    };
     const urlParams = new URLSearchParams(window.location.search);
 
-    // 50 non-repeating detailed questions (32 MCQ + 18 True/False)
+    function cleanSingleLine(val) {
+      return String(val ?? '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
     const QUESTIONS = [
-      // Adam عليه السلام (1-17)
       { topic: 'آدم عليه السلام', type: 'mcq', q: 'من أي مادة خلق الله تعالى أبانا آدم عليه السلام؟', choices: ['من طين ثم سوّاه ونفخ فيه من روحه', 'من نور خالص', 'من نار السموم', 'من ريح صرصر'], correct: 0, explanation: 'خلق الله آدم من طين ثم سواه ونفخ فيه من روحه تكريمًا له.' },
       { topic: 'آدم عليه السلام', type: 'mcq', q: 'ما الحكمة من تعليم الله آدم عليه السلام الأسماء كلها؟', choices: ['إظهار فضل العلم ومكانته وتكريم آدم للاستخلاف', 'إعفاؤه من العبادة', 'منافسة الجن في القوة', 'منعه من دخول الجنة'], correct: 0, explanation: 'لما عجزت الملائكة وأنباؤهم آدم بالأسماء تبين لهم فضل العلم والحكمة من استخلافه.' },
       { topic: 'آدم عليه السلام', type: 'tf', q: 'امتنع إبليس عن السجود لآدم عليه السلام استكبارًا وحسدًا، فطرده الله من رحمته.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ قال إبليس: «أنا خير منه خلقتني من نار وخلقته من طين».' },
@@ -303,8 +312,6 @@
       { topic: 'آدم عليه السلام', type: 'tf', q: 'أمر الله آدم وحواء ألا يقربا شجرة واحدة في الجنة، وأباح لهما سائر ثمارها رغدًا.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ وهذا يدل على سعة الحلال وضيق الحرام.' },
       { topic: 'آدم عليه السلام', type: 'mcq', q: 'ما أول ما غطّى به آدم وحواء جسدهما بعد أن بدت لهما سوآتهما؟', choices: ['من ورق الجنة يخصفان عليهما', 'جلود الدواب', 'ثياب الكتان', 'الرمال'], correct: 0, explanation: 'قال تعالى: «وطفقا يخصفان عليهما من ورق الجنة».' },
       { topic: 'آدم عليه السلام', type: 'tf', q: 'عداوة الشيطان للإنسان عداوة قديمة ومستمرة، فيجب الحذر من مداخله.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ «إن الشيطان لكم عدو فاتخذوه عدوًا».' },
-
-      // Nuh عليه السلام (18-33)
       { topic: 'نوح عليه السلام', type: 'mcq', q: 'بأي رسالة بعث الله نبيه نوحًا عليه السلام إلى قومه؟', choices: ['دعوتهم إلى عبادة الله وحده وترك عبادة الأصنام', 'جمع المال وبناء القصور', 'القتال لفتح البلاد', 'الانعزال عن الناس'], correct: 0, explanation: 'بدأ نوح بدعوة التوحيد: «يا قوم اعبدوا الله ما لكم من إله غيره».' },
       { topic: 'نوح عليه السلام', type: 'mcq', q: 'كم سنة لبث نوح عليه السلام في قومه يدعوهم إلى الله؟', choices: ['ألف سنة إلا خمسين عامًا (950 سنة)', 'خمسمائة سنة', 'مائة عام', 'ثلاثمائة سنة'], correct: 0, explanation: 'ورد ذلك صريحًا في سورة العنكبوت: «فلبث فيهم ألف سنة إلا خمسين عامًا».' },
       { topic: 'نوح عليه السلام', type: 'tf', q: 'اقتصر نوح عليه السلام في دعوته لقومه على الدعوة السرية فقط دون الجهر.', choices: ['خطأ', 'صح'], correct: 0, explanation: 'خطأ؛ نوّع دعوته ليلًا ونهارًا وسرًا وجهارًا كما في سورة نوح.' },
@@ -321,8 +328,6 @@
       { topic: 'نوح عليه السلام', type: 'mcq', q: 'من أي الرسل يُعدّ نبي الله نوح عليه السلام؟', choices: ['من أولي العزم الخمسة من الرسل', 'ليس من أولي العزم', 'من أنبياء بني إسرائيل', 'من الصحابة'], correct: 0, explanation: 'أولو العزم هم: نوح، إبراهيم، موسى، عيسى، ومحمد عليهم الصلاة والسلام.' },
       { topic: 'نوح عليه السلام', type: 'tf', q: 'أوحى الله إلى نوح عليه السلام أنه لن يؤمن من قومك إلا من قد آمن فلا تبتئس بما كانوا يفعلون.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ وعندها شرع في صنع السفينة بأمر الله ووحيه.' },
       { topic: 'نوح عليه السلام', type: 'mcq', q: 'ما الدعاء الذي قاله نوح عند ركوب السفينة؟', choices: ['بسم الله مجراها ومرساها إن ربي لغفور رحيم', 'ربنا آتنا في الدنيا حسنة', 'رب أوزعني أن أشكر نعمتك', 'حسبنا الله ونعم الوكيل'], correct: 0, explanation: 'ورد ذلك في سورة هود الآية 41.' },
-
-      // Hud عليه السلام وقوم عاد (34-50)
       { topic: 'هود وقوم عاد', type: 'mcq', q: 'أين كانت مساكن قوم عاد الذين أُرسل إليهم هود عليه السلام؟', choices: ['الأحقاف (إرم ذات العماد)', 'مدين', 'الحجر', 'بابل'], correct: 0, explanation: 'قال تعالى: «واذكر أخا عاد إذ أنذر قومه بالأحقاف».' },
       { topic: 'هود وقوم عاد', type: 'tf', q: 'أنعم الله على قوم عاد بالخلافة بعد قوم نوح والقوة الجسدية والتمكين والعمران.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ وزادهم في الخلق بسطة.' },
       { topic: 'هود وقوم عاد', type: 'mcq', q: 'ما العبارة التي قالها قوم عاد غرورًا بقوتهم؟', choices: ['من أشد منا قوة', 'نحن قوم لا نعرف الفقر', 'لا حاجة لنا بالمطر', 'سنبني سلمًا للسماء'], correct: 0, explanation: 'فأجابهم الله: «أولم يروا أن الله الذي خلقهم هو أشد منهم قوة».' },
@@ -363,14 +368,19 @@
       showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
+    function getSubmissionLockKey(name) {
+      const uid = cleanSingleLine(urlParams.get('uid') || '');
+      const normName = cleanSingleLine(name).toLowerCase();
+      return `wisam_sent_${EXAM_META.examId}_${uid || normName}`;
+    }
+
     function applyUrlPrefill() {
-      const paramName = (urlParams.get('name') || '').trim();
+      const paramName = cleanSingleLine(urlParams.get('name') || '');
       if (paramName && !$('studentName').value.trim()) {
         $('studentName').value = paramName;
       }
-      const paramCourse = (urlParams.get('courseId') || '').trim();
-      if (paramCourse && !$('studentGroup').value.trim()) {
-        $('studentGroup').value = `حلقة رقم ${paramCourse}`;
+      if (!$('studentGroup').value.trim()) {
+        $('studentGroup').value = `أكاديمية الوسام — مجموعة الأحد (حلقة ${EXAM_META.courseId})`;
       }
     }
 
@@ -386,7 +396,12 @@
     async function sendResultToBot(res, forceRetry) {
       if (!res) return;
       if (state.webhookSending) return;
-      if (state.webhookSent && !forceRetry) return;
+
+      const lockKey = getSubmissionLockKey(res.studentName);
+      if (!forceRetry && (state.webhookSent || localStorage.getItem(lockKey) === '1')) {
+        setWebhookStatus('ℹ️ تم إرسال هذه النتيجة مسبقًا للبوت (لمنع التكرار).', false);
+        return;
+      }
 
       if (!EXAM_WEBHOOK_URL || EXAM_WEBHOOK_URL.includes('ضع_رابط')) {
         setWebhookStatus('لم يتم ضبط رابط إرسال النتيجة للبوت بعد.', true);
@@ -397,23 +412,26 @@
       setWebhookStatus('⏳ جارٍ إرسال النتيجة إلى بوت أكاديمية الوسام وتسجيلها في الشيت...', false);
 
       const breakdown = Object.entries(res.topics)
-        .map(([k, v]) => `${k}: ${v.correct}/${v.total}`)
+        .map(([k, v]) => `${cleanSingleLine(k)}: ${v.correct}/${v.total}`)
         .join(' | ');
 
+      const uid = cleanSingleLine(urlParams.get('uid') || '');
       const payload = {
-        uid: (urlParams.get('uid') || '').trim(),
-        telegramId: (urlParams.get('uid') || '').trim(),
-        studentName: res.studentName,
-        courseId: (urlParams.get('courseId') || '').trim(),
-        examId: (urlParams.get('examId') || 'prophets_stories_sunday').trim(),
-        examTitle: (urlParams.get('examTitle') || 'اختبار قصص الأنبياء (آدم، نوح، هود)').trim(),
+        uid,
+        telegramId: uid,
+        studentName: cleanSingleLine(res.studentName),
+        courseId: EXAM_META.courseId,
+        examId: EXAM_META.examId,
+        topicId: EXAM_META.topicId,
+        examTitle: cleanSingleLine(urlParams.get('examTitle') || EXAM_META.examTitle),
         score: res.score,
         total: res.total,
         percent: res.percent,
-        passMark: 60,
-        status: res.percent >= 60 ? 'ناجحة ✅' : 'تحتاج إعادة ❌',
+        passMark: EXAM_META.passMark,
+        status: res.percent >= EXAM_META.passMark ? 'ناجحة ✅' : 'تحتاج إعادة ❌',
         breakdown,
-        studentNote: res.studentGroup
+        studentNote: cleanSingleLine(res.studentGroup),
+        allowRetake: Boolean(forceRetry)
       };
 
       try {
@@ -424,6 +442,7 @@
           body: JSON.stringify(payload)
         });
         state.webhookSent = true;
+        try { localStorage.setItem(lockKey, '1'); } catch (_) {}
         setWebhookStatus('✅ تم إرسال نتيجتكِ إلى بوت أكاديمية الوسام وتسجيلها في الشيت بنجاح.', false);
         showToast('تم إرسال النتيجة للبوت بنجاح.');
       } catch (err) {
@@ -525,8 +544,8 @@
     }
 
     function submitExam() {
-      const name = $('studentName').value.trim();
-      const group = $('studentGroup').value.trim() || 'أكاديمية الوسام — مجموعة الأحد';
+      const name = cleanSingleLine($('studentName').value);
+      const group = cleanSingleLine($('studentGroup').value) || `أكاديمية الوسام — مجموعة الأحد (حلقة ${EXAM_META.courseId})`;
       if (!name) {
         showToast('يرجى إدخال اسم الطالبة قبل تسليم الاختبار.');
         $('studentName').focus();
@@ -704,7 +723,7 @@
       const rows = [
         ['اسم الطالبة', 'المجموعة', 'الاختبار', 'الدرجة', 'النسبة', 'رقم السؤال', 'المحور', 'السؤال', 'إجابة الطالبة', 'الإجابة الصحيحة', 'الحالة'],
         ...r.details.map(d => [
-          r.studentName, r.studentGroup, 'قصص الأنبياء (آدم، نوح، هود)', `${r.score}/${r.total}`, `${r.percent}%`,
+          r.studentName, r.studentGroup, EXAM_META.examTitle, `${r.score}/${r.total}`, `${r.percent}%`,
           d.index, d.topic, d.q, d.userText, d.correctText, d.isCorrect ? 'صحيح' : 'خطأ'
         ])
       ];
