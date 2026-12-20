@@ -280,11 +280,20 @@
 
   <script>
     const EXAM_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzNSZPonnkL_GOKi06GiDR7BpABOlm8vQSi2vYUiIZ_gUyXdSINx4qscSeh-DxvtseE-w/exec';
+    const EXAM_META = {
+      courseId: '12',
+      examId: '4',
+      topicId: '163',
+      examTitle: 'اختبار 1 الأربعون النووية (الحديث الأول والثاني)',
+      passMark: 60
+    };
     const urlParams = new URLSearchParams(window.location.search);
 
-    // 50 comprehensive non-repetitive questions (30 MCQ + 20 True/False)
+    function cleanSingleLine(val) {
+      return String(val ?? '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
     const QUESTIONS = [
-      // Hadith 1: Intentions (1-22)
       { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'من راوي حديث «إنما الأعمال بالنيات»؟', choices: ['عمر بن الخطاب رضي الله عنه', 'أبو هريرة رضي الله عنه', 'أنس بن مالك رضي الله عنه', 'معاذ بن جبل رضي الله عنه'], correct: 0, explanation: 'سمعه من النبي ﷺ على المنبر، وهو أول حديث في صحيح البخاري.' },
       { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'ما معنى أداة «إنما» في بداية الحديث الأول؟', choices: ['الحصر والقصر؛ أي لا عمل معتبر شرعًا إلا بنية', 'الاحتمال والشك', 'التقليل فقط', 'النداء'], correct: 0, explanation: 'تدل على توقف صحة العمل وقبوله على النية.' },
       { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'ما معنى «وإنما لكل امرئ ما نوى»؟', choices: ['لكل عامل جزاء وثواب بحسب نيته التي قصدها', 'كل إنسان يملك كل ما يتمناه', 'النية تغني عن العمل', 'الثواب متساوٍ للجميع'], correct: 0, explanation: 'تأكيد على أن القصد يحدد قيمة العمل ومثوبته.' },
@@ -307,8 +316,6 @@
       { topic: 'الحديث الأول: الأعمال بالنيات', type: 'tf', q: 'العبرة في قبول العمل عند الله بالكمية والكثرة لا بصلاح النية.', choices: ['خطأ', 'صح'], correct: 0, explanation: 'خطأ؛ رب عمل صغير تعظّمه النية، وعمل كبير تصغّره النية.' },
       { topic: 'الحديث الأول: الأعمال بالنيات', type: 'mcq', q: 'ما معنى «فمن كانت هجرته إلى الله ورسوله»؟', choices: ['قصد بالهجرة وجه الله وطلب مرضاته ونصرة دينه', 'هاجر لطلب التجارة فقط', 'هاجر فرارًا من الوفاء بعهد', 'هاجر للسياحة'], correct: 0, explanation: 'فالثواب على قدر صدق التوجه إلى الله.' },
       { topic: 'الحديث الأول: الأعمال بالنيات', type: 'tf', q: 'النية الصادقة قد ترفع العمل الدنيوي إلى مرتبة القربة والطاعة.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ لأن الميزان في قلب العبد ومقصده.' },
-
-      // Hadith 2: Gabriel's Hadith (23-50)
       { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'في أي كتاب رُوي حديث جبريل عليه السلام عن عمر بن الخطاب رضي الله عنه؟', choices: ['صحيح مسلم', 'سنن الدارمي فقط', 'مسند أبي يعلى فقط', 'لم يُرو في كتب الصحاح'], correct: 0, explanation: 'وهو الحديث الثاني في الأربعين النووية برواية مسلم.' },
       { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'ما الصفات التي ذكرها عمر للرجل الذي جاء يسأل النبي ﷺ؟', choices: ['شديد بياض الثياب، شديد سواد الشعر، لا يُرى عليه أثر السفر ولا يعرفه أحد', 'عليه ثياب سفر مغبرة', 'معه جمل وحقيبة', 'يعرفه جميع الصحابة'], correct: 0, explanation: 'هذه الهيئة أثارت دهشة الصحابة وجعلتهم ينتبهون للحوار.' },
       { topic: 'الحديث الثاني: حديث جبريل عليه السلام', type: 'mcq', q: 'كم عدد أركان الإسلام التي بيّنها النبي ﷺ في حديث جبريل؟', choices: ['خمسة أركان', 'ستة أركان', 'سبعة أركان', 'أربعة أركان'], correct: 0, explanation: 'الشهادتان، إقام الصلاة، إيتاء الزكاة، صوم رمضان، وحج البيت لمن استطاع إليه سبيلًا.' },
@@ -360,14 +367,19 @@
       showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
+    function getSubmissionLockKey(name) {
+      const uid = cleanSingleLine(urlParams.get('uid') || '');
+      const normName = cleanSingleLine(name).toLowerCase();
+      return `wisam_sent_${EXAM_META.examId}_${uid || normName}`;
+    }
+
     function applyUrlPrefill() {
-      const paramName = (urlParams.get('name') || '').trim();
+      const paramName = cleanSingleLine(urlParams.get('name') || '');
       if (paramName && !$('studentName').value.trim()) {
         $('studentName').value = paramName;
       }
-      const paramCourse = (urlParams.get('courseId') || '').trim();
-      if (paramCourse && !$('studentGroup').value.trim()) {
-        $('studentGroup').value = `حلقة رقم ${paramCourse}`;
+      if (!$('studentGroup').value.trim()) {
+        $('studentGroup').value = `أكاديمية الوسام — مجموعة الحديث (حلقة ${EXAM_META.courseId})`;
       }
     }
 
@@ -383,7 +395,12 @@
     async function sendResultToBot(res, forceRetry) {
       if (!res) return;
       if (state.webhookSending) return;
-      if (state.webhookSent && !forceRetry) return;
+
+      const lockKey = getSubmissionLockKey(res.studentName);
+      if (!forceRetry && (state.webhookSent || localStorage.getItem(lockKey) === '1')) {
+        setWebhookStatus('ℹ️ تم إرسال هذه النتيجة مسبقًا للبوت (لمنع التكرار).', false);
+        return;
+      }
 
       if (!EXAM_WEBHOOK_URL || EXAM_WEBHOOK_URL.includes('ضع_رابط')) {
         setWebhookStatus('لم يتم ضبط رابط إرسال النتيجة للبوت بعد.', true);
@@ -394,23 +411,26 @@
       setWebhookStatus('⏳ جارٍ إرسال النتيجة إلى بوت أكاديمية الوسام وتسجيلها في الشيت...', false);
 
       const breakdown = Object.entries(res.topics)
-        .map(([k, v]) => `${k}: ${v.correct}/${v.total}`)
+        .map(([k, v]) => `${cleanSingleLine(k)}: ${v.correct}/${v.total}`)
         .join(' | ');
 
+      const uid = cleanSingleLine(urlParams.get('uid') || '');
       const payload = {
-        uid: (urlParams.get('uid') || '').trim(),
-        telegramId: (urlParams.get('uid') || '').trim(),
-        studentName: res.studentName,
-        courseId: (urlParams.get('courseId') || '').trim(),
-        examId: (urlParams.get('examId') || 'forty_hadiths_tuesday').trim(),
-        examTitle: (urlParams.get('examTitle') || 'اختبار الأربعون النووية (الحديث الأول والثاني)').trim(),
+        uid,
+        telegramId: uid,
+        studentName: cleanSingleLine(res.studentName),
+        courseId: EXAM_META.courseId,
+        examId: EXAM_META.examId,
+        topicId: EXAM_META.topicId,
+        examTitle: cleanSingleLine(urlParams.get('examTitle') || EXAM_META.examTitle),
         score: res.score,
         total: res.total,
         percent: res.percent,
-        passMark: 60,
-        status: res.percent >= 60 ? 'ناجحة ✅' : 'تحتاج إعادة ❌',
+        passMark: EXAM_META.passMark,
+        status: res.percent >= EXAM_META.passMark ? 'ناجحة ✅' : 'تحتاج إعادة ❌',
         breakdown,
-        studentNote: res.studentGroup
+        studentNote: cleanSingleLine(res.studentGroup),
+        allowRetake: Boolean(forceRetry)
       };
 
       try {
@@ -421,6 +441,7 @@
           body: JSON.stringify(payload)
         });
         state.webhookSent = true;
+        try { localStorage.setItem(lockKey, '1'); } catch (_) {}
         setWebhookStatus('✅ تم إرسال نتيجتكِ إلى بوت أكاديمية الوسام وتسجيلها في الشيت بنجاح.', false);
         showToast('تم إرسال النتيجة للبوت بنجاح.');
       } catch (err) {
@@ -522,8 +543,8 @@
     }
 
     function submitExam() {
-      const name = $('studentName').value.trim();
-      const group = $('studentGroup').value.trim() || 'أكاديمية الوسام — مجموعة الحديث';
+      const name = cleanSingleLine($('studentName').value);
+      const group = cleanSingleLine($('studentGroup').value) || `أكاديمية الوسام — مجموعة الحديث (حلقة ${EXAM_META.courseId})`;
       if (!name) {
         showToast('يرجى إدخال اسم الطالبة قبل تسليم الاختبار.');
         $('studentName').focus();
@@ -701,7 +722,7 @@
       const rows = [
         ['اسم الطالبة', 'المجموعة', 'الاختبار', 'الدرجة', 'النسبة', 'رقم السؤال', 'المحور', 'السؤال', 'إجابة الطالبة', 'الإجابة الصحيحة', 'الحالة'],
         ...r.details.map(d => [
-          r.studentName, r.studentGroup, 'الأربعون النووية (الحديث الأول والثاني)', `${r.score}/${r.total}`, `${r.percent}%`,
+          r.studentName, r.studentGroup, EXAM_META.examTitle, `${r.score}/${r.total}`, `${r.percent}%`,
           d.index, d.topic, d.q, d.userText, d.correctText, d.isCorrect ? 'صحيح' : 'خطأ'
         ])
       ];
