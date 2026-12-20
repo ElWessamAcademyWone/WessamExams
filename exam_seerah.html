@@ -1,4 +1,4 @@
-</html><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -308,11 +308,20 @@
   <script>
     const STORAGE_KEY = 'wisam_seerah_exam_v1';
     const EXAM_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzNSZPonnkL_GOKi06GiDR7BpABOlm8vQSi2vYUiIZ_gUyXdSINx4qscSeh-DxvtseE-w/exec';
+    const EXAM_META = {
+      courseId: '15',
+      examId: '5',
+      topicId: '157',
+      examTitle: 'اختبار 1 من نسب النبي إلي الهجرة للحبشة واسلام حمزة وعمر',
+      passMark: 60
+    };
     const urlParams = new URLSearchParams(window.location.search);
 
-    // 50 comprehensive non-repetitive questions (32 MCQ + 18 True/False)
+    function cleanSingleLine(val) {
+      return String(val ?? '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
     const QUESTIONS = [
-      // Topic 1: Lineage, Upbringing & Pre-Prophethood (1-17)
       { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'mcq', q: 'ما النسب الصحيح للنبي ﷺ إلى عدنان؟', choices: ['محمد بن عبد الله بن عبد المطلب بن هاشم بن عبد مناف بن قصي بن كلاب', 'محمد بن أبي طالب بن عبد المطلب', 'محمد بن عبد الله بن أمية', 'محمد بن هاشم بن عبد الله'], correct: 0, explanation: 'نسب شريف طاهر متصل إلى عدنان من ذرية إسماعيل عليه السلام.' },
       { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'mcq', q: 'في أي عام وُلد النبي ﷺ؟', choices: ['عام الفيل', 'عام الهجرة', 'عام الفتح', 'عام الرمادة'], correct: 0, explanation: 'وُلد ﷺ في مكة المكرمة في عام الفيل بعد حادثة أبرهة.' },
       { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'tf', q: 'توفي والد النبي ﷺ عبد الله بن عبد المطلب وهو في بطن أمه آمنة بنت وهب.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ ونشأ يتيم الأب ثم توفيت أمه وهو في السادسة من عمره.' },
@@ -330,8 +339,6 @@
       { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'mcq', q: 'ما اسم الراهب الذي التقى بالنبي ﷺ في رحلته الأولى إلى الشام مع عمه أبي طالب؟', choices: ['بحيرى', 'النجاشي', 'هرقل', 'المقوقس'], correct: 0, explanation: 'فرأى علامات النبوة وأوصى أبا طالب بحفظه من أهل الكتاب.' },
       { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'mcq', q: 'من أول من آمن من النساء بالنبي ﷺ؟', choices: ['خديجة بنت خويلد رضي الله عنها', 'عائشة بنت أبي بكر', 'فاطمة الزهراء', 'حفصة بنت عمر'], correct: 0, explanation: 'وكانت سندًا ووزير صدق للنبي ﷺ.' },
       { topic: 'نسب النبي ونشأته وحياته قبل البعثة', type: 'tf', q: 'قريش هي القبيلة التي ينتسب إليها النبي ﷺ وتليها في الشرف بنو هاشم.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ واصطفى الله من قريش كنانة ومن كنانة بني هاشم.' },
-
-      // Topic 2: Revelation & Start of Da'wah (18-33)
       { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'mcq', q: 'في أي غار بدأ نزول الوحي على النبي ﷺ؟', choices: ['غار حراء في جبل النور', 'غار ثور', 'كهف أصحاب الكهف', 'مسجد قباء'], correct: 0, explanation: 'كان يتحنث فيه الليالي ذوات العدد قبل أن يفجأه الحق.' },
       { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'mcq', q: 'ما أول آيات نزلت من القرآن الكريم؟', choices: ['«اقرأ باسم ربك الذي خلق» من سورة العلق', '«يا أيها المدثر قم فأنذر»', '«الحمد لله رب العالمين»', '«يس والقرآن الحكيم»'], correct: 0, explanation: 'ثم فتر الوحي مدة ثم نزلت «يا أيها المدثر» إيذانًا بالرسالة والإنذار.' },
       { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'tf', q: 'رجع النبي ﷺ بعد أول لقاء بجبريل يرتجف فطمأنته خديجة وذكّرته بخصاله الحميدة.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ قالت: «كلا والله ما يخزيك الله أبدًا، إنك لتصل الرحم وتحمل الكل...».' },
@@ -348,8 +355,6 @@
       { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'tf', q: 'من حكمة الدعوة السرية في البداية بناء العقيدة وتهيئة النفوس قبل مواجهة المجتمع.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فقه المراحل في الدعوة إلى الله.' },
       { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'mcq', q: 'ما اسم الصحابي الذي جهر بقراءة القرآن عند الكعبة فأوذي أذًى شديدًا؟', choices: ['عبد الله بن مسعود رضي الله عنه', 'سلمان الفارسي', 'حذيفة بن اليمان', 'أبو ذر الغفاري'], correct: 0, explanation: 'كان أول من جهر بالقرآن في مكة بعد النبي ﷺ.' },
       { topic: 'نزول الوحي وبداية الدعوة الإسلامية', type: 'tf', q: 'كان نزول الوحي في غار حراء في شهر رمضان المبارك.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ «شهر رمضان الذي أنزل فيه القرآن».' },
-
-      // Topic 3: Migration to Abyssinia & Islam of Hamzah & Umar (34-50)
       { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'mcq', q: 'لماذا أشار النبي ﷺ على أصحابه بالهجرة إلى الحبشة؟', choices: ['لأن بها ملكًا لا يُظلم عنده أحد (النجاشي)', 'لأنها كانت عاصمة المسلمين', 'لفتحها عسكريًا', 'للتجارة في الذهب فقط'], correct: 0, explanation: 'كانت هجرة لحفظ الدين والنفس من فتنة قريش.' },
       { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'mcq', q: 'من كان قائد وفد قريش إلى النجاشي لاسترداد المهاجرين؟', choices: ['عمرو بن العاص وعبد الله بن أبي ربيعة', 'أبو بكر وعمر', 'حمزة وعلي', 'سعد ومعاذ'], correct: 0, explanation: 'حملوا هدايا للبطارقة والنجاشي ليُسلمهم، فرفض النجاشي أن يظلمهم.' },
       { topic: 'الهجرة إلى الحبشة وإسلام حمزة وعمر', type: 'tf', q: 'المتحدث باسم المهاجرين أمام النجاشي هو جعفر بن أبي طالب رضي الله عنه، وتلا عليه صدر سورة مريم.', choices: ['صح', 'خطأ'], correct: 0, explanation: 'صحيح؛ فبكى النجاشي حتى بلّ لحيته وقال: إن هذا والذي جاء به موسى ليخرج من مشكاة واحدة.' },
@@ -394,6 +399,12 @@
       showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
+    function getSubmissionLockKey(name) {
+      const uid = cleanSingleLine(urlParams.get('uid') || '');
+      const normName = cleanSingleLine(name).toLowerCase();
+      return `wisam_sent_${EXAM_META.examId}_${uid || normName}`;
+    }
+
     function saveState() {
       try {
         const payload = {
@@ -420,13 +431,12 @@
         }
       } catch (_) {}
 
-      const paramName = (urlParams.get('name') || '').trim();
+      const paramName = cleanSingleLine(urlParams.get('name') || '');
       if (paramName && !$('studentName').value.trim()) {
         $('studentName').value = paramName;
       }
-      const paramCourse = (urlParams.get('courseId') || '').trim();
-      if (paramCourse && !$('studentGroup').value.trim()) {
-        $('studentGroup').value = `حلقة رقم ${paramCourse}`;
+      if (!$('studentGroup').value.trim()) {
+        $('studentGroup').value = `مجموعة الخميس — السيرة (حلقة ${EXAM_META.courseId})`;
       }
     }
 
@@ -551,7 +561,12 @@
     async function sendResultToBot(res, forceRetry) {
       if (!res) return;
       if (state.webhookSending) return;
-      if (state.webhookSent && !forceRetry) return;
+
+      const lockKey = getSubmissionLockKey(res.studentName);
+      if (!forceRetry && (state.webhookSent || localStorage.getItem(lockKey) === '1')) {
+        setWebhookStatus('ℹ️ تم إرسال هذه النتيجة مسبقًا للبوت (لمنع التكرار).', false);
+        return;
+      }
 
       if (!EXAM_WEBHOOK_URL || EXAM_WEBHOOK_URL.includes('ضع_رابط')) {
         setWebhookStatus('لم يتم ضبط رابط إرسال النتيجة للبوت بعد.', true);
@@ -562,23 +577,26 @@
       setWebhookStatus('⏳ جارٍ إرسال النتيجة إلى بوت أكاديمية الوسام وتسجيلها في الشيت...', false);
 
       const breakdown = Object.entries(res.topics)
-        .map(([k, v]) => `${k}: ${v.correct}/${v.total}`)
+        .map(([k, v]) => `${cleanSingleLine(k)}: ${v.correct}/${v.total}`)
         .join(' | ');
 
+      const uid = cleanSingleLine(urlParams.get('uid') || '');
       const payload = {
-        uid: (urlParams.get('uid') || '').trim(),
-        telegramId: (urlParams.get('uid') || '').trim(),
-        studentName: res.studentName,
-        courseId: (urlParams.get('courseId') || '').trim(),
-        examId: (urlParams.get('examId') || 'seerah_thursday').trim(),
-        examTitle: (urlParams.get('examTitle') || 'اختبار السيرة النبوية').trim(),
+        uid,
+        telegramId: uid,
+        studentName: cleanSingleLine(res.studentName),
+        courseId: EXAM_META.courseId,
+        examId: EXAM_META.examId,
+        topicId: EXAM_META.topicId,
+        examTitle: cleanSingleLine(urlParams.get('examTitle') || EXAM_META.examTitle),
         score: res.score,
         total: res.total,
         percent: res.percent,
-        passMark: 60,
-        status: res.percent >= 60 ? 'ناجحة ✅' : 'تحتاج إعادة ❌',
+        passMark: EXAM_META.passMark,
+        status: res.percent >= EXAM_META.passMark ? 'ناجحة ✅' : 'تحتاج إعادة ❌',
         breakdown,
-        studentNote: `${res.studentGroup} | ${res.studentSeatOrEmail} | الوقت: ${res.elapsed}`
+        studentNote: cleanSingleLine(`${res.studentGroup} | ${res.studentSeatOrEmail} | الوقت: ${res.elapsed}`),
+        allowRetake: Boolean(forceRetry)
       };
 
       try {
@@ -589,6 +607,7 @@
           body: JSON.stringify(payload)
         });
         state.webhookSent = true;
+        try { localStorage.setItem(lockKey, '1'); } catch (_) {}
         setWebhookStatus('✅ تم إرسال نتيجتكِ إلى بوت أكاديمية الوسام وتسجيلها في الشيت بنجاح.', false);
         showToast('تم إرسال النتيجة للبوت بنجاح.');
       } catch (err) {
@@ -600,9 +619,9 @@
     }
 
     function submitExam() {
-      const name = $('studentName').value.trim();
-      const group = $('studentGroup').value.trim() || 'مجموعة الخميس — السيرة';
-      const seatOrEmail = $('studentSeatOrEmail').value.trim() || 'غير محدد';
+      const name = cleanSingleLine($('studentName').value);
+      const group = cleanSingleLine($('studentGroup').value) || `مجموعة الخميس — السيرة (حلقة ${EXAM_META.courseId})`;
+      const seatOrEmail = cleanSingleLine($('studentSeatOrEmail').value) || 'غير محدد';
 
       if (!name) {
         showToast('يرجى إدخال اسم الطالبة قبل تسليم الاختبار.');
@@ -786,7 +805,7 @@
       const rows = [
         ['اسم الطالبة', 'المجموعة', 'الجلوس/البريد', 'الاختبار', 'الدرجة', 'النسبة', 'الوقت', 'رقم السؤال', 'المحور', 'السؤال', 'إجابة الطالبة', 'الإجابة الصحيحة', 'الحالة'],
         ...r.details.map(d => [
-          r.studentName, r.studentGroup, r.studentSeatOrEmail, 'السيرة النبوية',
+          r.studentName, r.studentGroup, r.studentSeatOrEmail, EXAM_META.examTitle,
           `${r.score}/${r.total}`, `${r.percent}%`, r.elapsed, d.index, d.topic, d.q, d.userText, d.correctText, d.isCorrect ? 'صحيح' : 'خطأ'
         ])
       ];
@@ -934,4 +953,3 @@
   </script>
 </body>
 </html>
-
